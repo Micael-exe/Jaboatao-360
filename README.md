@@ -68,26 +68,20 @@ Na entrada e no cadastro, as categorias de acesso são **Turista** (inclui morad
 
 ## Estado atual do projeto
 
-> **Fase atual: MVP web com contas e persistência no MySQL.** Uma pessoa pode entrar em outro navegador e recuperar seus roteiros, preferências e histórico.
+> **Fase atual: MVP web com contas e persistência no MySQL, exploração interativa do mapa e planejamento de passeios.** Uma pessoa pode entrar em outro navegador e recuperar seus roteiros, preferências e histórico.
 
 | Camada | Situação |
 |---|---|
-| Frontend web | React e Vite, com catálogo inicial de atrativos e comércios |
+| Frontend web | React e Vite, com exploração do mapa 2D e descoberta de lugares por cartões animados |
+| Planejamento | Criação personalizada, sugestões temáticas e reutilização de roteiros salvos |
+| Mapas e rotas | Leaflet, OpenStreetMap, geolocalização e OSRM |
 | Backend | API Node.js de cadastro, autenticação, sessão e dados pessoais |
 | Banco de dados | MySQL 8 com migrações SQL versionadas |
 | Verificação de e-mail | Abstract no cadastro e na alteração de endereço |
 | Testes e CI | Frontend, API de e-mail e integração com MySQL |
 | Aplicativo mobile e assistente de IA | Planejados |
 
----|---|
-| Frontend web (React + Vite) | Implementado (MVP) |
-| Testes automatizados e CI | Implementado |
-| Backend / API REST | Verificação de e-mail implementada. Autenticação e persistência planejadas |
-| Banco de dados | Planejado |
-| Aplicativo mobile | Planejado |
-| Assistente com IA | Planejado |
-
->  Os dados exibidos (atrativos, comércios, perfil) são **demonstrativos** e ficam apenas no navegador de cada usuário.
+O catálogo padrão contém dados demonstrativos: fotos, coordenadas, descrições e horários podem ser ilustrativos. Os dados pessoais da conta são persistidos no MySQL, não apenas no navegador.
 
 ---
 
@@ -97,8 +91,10 @@ Na entrada e no cadastro, as categorias de acesso são **Turista** (inclui morad
 
 | Funcionalidade | Descrição |
 |---|---|
-| **Mapa interativo** | Localização dos principais atrativos da cidade (Leaflet + OpenStreetMap). |
-| **Planejamento de roteiros** | Criação de roteiros com paradas de atrativos e comércios, horários, reordenação e salvamento. Roteiros salvos podem ser editados, duplicados e excluídos. |
+| **Mapa interativo 2D** | Exploração livre com marcadores clicáveis, busca, filtros por categoria, lista lateral e detalhes de locais. Todos os pontos com coordenadas são exibidos por padrão; a distância não limita a exibição. |
+| **Rotas no mapa** | Partida por GPS ou ponto escolhido no mapa, traçado de carro pelo OSRM, distância e tempo estimados pelas ruas. |
+| **Descoberta por cartões (swipe)** | Seleção de lugares com gestos, botões ou setas do teclado, animações de aprovação e descarte, barra de progresso e suporte à preferência por movimento reduzido. |
+| **Planejamento de roteiros** | Criação personalizada por interesses ou seleção de roteiros sugeridos e salvos. O planejador considera deslocamentos, horários de abertura e duração das visitas. A tela Roteiros permite editar, duplicar e excluir roteiros salvos. |
 | **Comércio local** | Vitrine de estabelecimentos e experiências com busca, filtros por tipo e categoria, favoritos e atalho para adicionar ao roteiro. |
 | **Perfil do usuário** | Gestão de conta, preferências (interesses, ritmo, orçamento, notificações) e histórico de visitas, com resumo de atividades. No padrão visual da home e da Sobre: topo escuro com o avatar (iniciais em uma cor da paleta) dentro da escala de graus, indicadores no topo e índice lateral entre Conta, Preferências e Histórico. Para empreendedores e empresas, a conta inclui o nome do negócio. |
 | **Login e cadastro** | Entrada (`/login`) e criação de conta (`/cadastro`) separadas por categoria: Turista, Empreendedor e Empresa. Cada categoria tem seu texto, seus campos e suas validações (por exemplo, CNPJ válido para empresa). A senha precisa ter 6 caracteres ou mais, com uma letra maiúscula, um número e um caractere especial. No cadastro, o servidor verifica a entregabilidade do endereço antes de criar a sessão. O servidor guarda um hash da senha com salt individual. Em Perfil → Dados da conta, **Sair da conta** encerra a sessão. |
@@ -106,6 +102,19 @@ Na entrada e no cadastro, as categorias de acesso são **Turista** (inclui morad
 | **Favoritos** | Marcação de estabelecimentos favoritos (roteiros salvos já ficam registrados na tela de roteiros). |
 | **Página inicial** | Hero com foto de fundo e degradê, indicadores calculados dos dados, atalhos para as telas, atrativos com foto em destaque e lista, comércio local, chamada final e rodapé com a logo do projeto. |
 | **Institucional** | Página Sobre com identidade própria no padrão da home: topo com a foto dentro de um círculo com escala de graus (o 360 do nome), índice lateral que acompanha a rolagem, capítulos em coluna de leitura, blocos por público (turistas e moradores, empreendedores), tecnologias por função, chamada final e rodapé. |
+
+### Mapa e planejamento de passeios
+
+Na rota `/mapa`, disponível após autenticação, o menu apresenta dois modos:
+
+**Explorar no mapa** — modo inicial. O mapa exibe todos os locais com coordenadas, permite busca por nome e filtros como praias, comércio, gastronomia, cultura e história, parques, museus, shoppings, artesanato, bares, aventura e hospedagem (conforme as categorias disponíveis). A lista lateral também inclui locais sem coordenadas, sem inventar marcadores. Ao selecionar um local, são exibidas as informações disponíveis, como foto, descrição, bairro, faixa de preço, horário semanal e duração sugerida da visita. O estado de abertura considera o fuso de Recife; horários não informados permanecem a confirmar. A distância em linha reta ao ponto de partida é informativa e não exclui locais. Para traçar uma rota, escolha uma partida pelo GPS ou manualmente; o OSRM fornece a geometria, a distância e o tempo estimado de carro, sem trânsito em tempo real.
+
+**Descobrir lugares e montar roteiro** — abre um menu com duas opções:
+
+- **Criar roteiro:** selecionar interesses, aceitar ou pular lugares nos cartões animados, escolher a partida e gerar o passeio. O planejador considera horários de funcionamento, duração da visita e deslocamentos.
+- **Selecionar roteiro:** escolher uma sugestão temática (Um dia na orla, História e cultura, Sabores e artesanato) ou reutilizar os locais de um roteiro salvo. O trajeto é recalculado para a partida e os horários atuais. A seleção exige que os locais estejam disponíveis no catálogo atual do planejador.
+
+O roteiro gerado pode ser salvo em **Meus roteiros** na conta. Os mapas de fundo e o cálculo de rotas precisam de acesso à internet; a geolocalização depende da autorização do usuário. Ao solicitar uma rota, as coordenadas de partida e destino são enviadas ao serviço OSRM. No modo demonstrativo, os horários, imagens e coordenadas são exemplos, não confirmação de funcionamento nem indicação de localização real.
 
 ### Planejadas
 
@@ -125,14 +134,17 @@ Na entrada e no cadastro, as categorias de acesso são **Turista** (inclui morad
 ```mermaid
 flowchart TD
     F["Frontend React"] --> A["API Node.js"]
-    F --> M["Mapa interativo"]
+    F --> M["Exploração 2D e planejador"]
+    M --> O["OpenStreetMap / Leaflet"]
+    M --> R["OSRM"]
     A --> D[("MySQL 8")]
     A --> E["Abstract"]
 ```
 
 ### Decisões de design
 
-- **Catálogo.** O frontend exibe os locais de `frontend/src/data/dados.js`. A migração sincroniza seus identificadores com o banco para que favoritos, visitas e paradas possam referenciá-los.
+- **Catálogo.** `frontend/src/data/dados.js` reúne atrativos e comércios; `frontend/src/mapa/catalogo.js` fornece os pontos, coordenadas e horários do planejador. A exploração combina os dois conjuntos pelo identificador, mantendo na lista os locais sem coordenadas. A migração sincroniza os identificadores do catálogo interno com o banco para favoritos, visitas e paradas.
+- **Exploração e roteiros.** `ExplorarMapa.jsx` gerencia o mapa livre; `EscolherRoteiro.jsx` oferece a seleção de passeios; `CartaoLugar.jsx` implementa os cartões animados. `horarios.js` compartilha a interpretação de horários no fuso de Recife; `planejar.js` e `rotas.js` cuidam do planejamento, e `rota-explorar.js` consulta o trajeto individual.
 - **Dados por conta.** A interface usa `useDadosConta`. O módulo `src/data/banco.js` envia as alterações e mantém em memória a última revisão confirmada.
 - **Componentes de página independentes:** cada tela é um módulo em `src/pages`. Os testes de interface ficam ao lado das telas cobertas.
 - **Conteúdo da home separado:** textos, destaques e atalhos ficam em `src/data/home.js`, e os números da faixa de indicadores são calculados a partir de `dados.js`, sem valores digitados à mão.
@@ -154,6 +166,7 @@ flowchart TD
 | Estilização | Tailwind CSS 4 |
 | Roteamento | React Router 7 |
 | Mapas | Leaflet + React Leaflet (dados do OpenStreetMap) |
+| Rotas e localização | OSRM e Geolocation API do navegador |
 | Verificação de e-mail | Node.js, Fetch e Abstract Email Intelligence API v1 |
 | Contas e persistência | Node.js, mysql2, MySQL 8 e InnoDB |
 | Testes | Vitest, React Testing Library, user-event, jsdom e node:test |
@@ -192,6 +205,7 @@ jaboatao-360/
 │   │   ├── components/         # Navbar (com Navbar.css), Footer, componentes da home (components/home) e de login e cadastro (components/acesso)
 │   │   ├── data/               # Dados demonstrativos (dados.js), conteúdo da home (home.js) e categorias e validações de acesso (acesso.js)
 │   │   ├── hooks/              # Hooks de sessão e dados por conta
+│   │   ├── mapa/               # Exploração 2D, cartões, catálogos, horários e cálculo de rotas
 │   │   ├── pages/              # Telas: Home, Mapa, Roteiros, Comercio, Perfil, Sobre, Login, Cadastro
 │   │   ├── test/               # Configuração global dos testes
 │   │   ├── App.jsx             # Rotas da aplicação
@@ -294,7 +308,7 @@ Recomendações: WebP, 1600 px de largura para o `hero` e 1000 px para os cards,
 | Rota | Tela | Descrição |
 |---|---|---|
 | `/` | Início | Apresentação do projeto e acesso rápido |
-| `/mapa` | Mapa | Mapa interativo dos atrativos. Exige login |
+| `/mapa` | Mapa | Exploração livre 2D, detalhes, rotas e planejamento personalizado ou por sugestões. Exige login |
 | `/roteiros` | Roteiros | Criação e gestão de roteiros. Exige login |
 | `/comercio` | Comércio local | Vitrine de estabelecimentos e experiências. Exige login |
 | `/perfil` | Perfil | Conta, preferências e histórico de visitas. Exige login |
@@ -316,16 +330,7 @@ Recomendações: WebP, 1600 px de largura para o `hero` e 1000 px para os cards,
 
 Quem usava o MVP demonstrativo pode optar por importar os dados no cadastro com o mesmo e-mail, no navegador original. Uma conta já criada no MySQL recebe os novos campos por migração. A seção 20 de [DOCUMENTACAO.md](docs/DOCUMENTACAO.md) descreve os dois fluxos.
 
----|---|
-| `j360_roteiros` | Roteiros salvos |
-| `j360_rascunho` | Roteiro em andamento |
-| `j360_favoritos_comercio` | Estabelecimentos favoritados |
-| `j360_conta` | Dados da conta (para empreendedores e empresas, também o negócio, o ramo, o bairro e o CNPJ) |
-| `j360_sessao` | Categoria e e-mail de quem entrou, com a data e a hora. A senha nunca é guardada. Sem essa chave, as telas restritas redirecionam para o login |
-| `j360_preferencias` | Interesses e preferências |
-| `j360_visitas` | Histórico de visitas |
-
-Para reiniciar os dados em desenvolvimento: **DevTools (F12) → Application → Local Storage** e remova as chaves iniciadas por `j360_`.
+As antigas chaves `j360_*` do localStorage existem para a importação opcional de registros de versões anteriores; a sessão atual usa cookie HttpOnly e os dados da conta são armazenados pela API no MySQL. Limpar o armazenamento local não apaga os registros do banco.
 
 ---
 
@@ -471,6 +476,7 @@ Exemplo: `fix(roteiros): corrige geração de ids duplicados`
 | **2. Qualidade** | Testes automatizados e pipeline de CI | Concluída |
 | **3. Backend** | Verificação de e-mail, banco de dados e autenticação | Concluída |
 | **4. Integração** | Dados pessoais das telas ligados à API e importação opcional dos registros locais | Concluída |
+| **Mapa e roteiros (evolução do MVP)** | Swipe, exploração livre 2D, filtros, rotas e sugestões de passeios | Implementada |
 | **5. Inteligência** | Assistente de IA para roteiros personalizados | Planejada |
 | **6. Engajamento** | QR Codes e Passaporte Jaboatão (gamificação) | Planejada |
 | **7. Mobile** | Aplicativo nativo | Planejada |
@@ -478,6 +484,8 @@ Exemplo: `fix(roteiros): corrige geração de ids duplicados`
 ---
 
 ## Histórico de versões
+
+**Melhorias posteriores à v1.9 (sem nova numeração definida):** interface de seleção por swipe, exploração interativa 2D com filtros e rotas, e menu de criação/seleção de roteiros personalizados, temáticos e salvos. Estas melhorias foram integradas ao projeto; a tabela abaixo preserva o histórico das versões numeradas.
 
 | Versão | Entrega |
 |---|---|
@@ -520,7 +528,7 @@ O projeto busca contribuir para:
 | Documento | Conteúdo |
 |---|---|
 | [`docs/DOCUMENTACAO.md`](docs/DOCUMENTACAO.md) | Telas, arquivos, testes, uso de IA, pipeline, redesign visual, redesign da home (v1.2), da Sobre (v1.3) e do Perfil (v1.4) e evolução de cadastro, sessão, modelo de dados e migrações até a v1.9 |
-| [Nova funcionalidade do mapa interativo](docs/MAPA_INTERATIVO.md) | Escolha de lugares por fotos e sugestão de roteiro com horários de visita |
+| [Mapa interativo](docs/MAPA_INTERATIVO.md) | Documentação do fluxo original de escolha por fotos e sugestão de roteiro; as melhorias atuais de exploração e seleção estão descritas neste README. |
 
 ---
 
