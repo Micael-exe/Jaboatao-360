@@ -158,3 +158,7 @@ Na atualização da versão 0.1 para a 0.2, a documentação do mapa interativo 
 Na versão 1.8 do projeto, a tela recebeu a apresentação descrita acima. Os três testes de interface do mapa passaram na suíte do frontend.
 
 Na versão 1.9, o resultado do mapa passou a poder ser salvo na conta e reaberto na tela de Roteiros.
+ 
+## Evidência de qualidade do planejamento
+
+Os casos CT-09 e CT-10 em `tests/unit/planejamento.test.mjs` verificam a visita que termina um minuto antes, no minuto exato ou um minuto após o fechamento, além de turnos noturnos e paradas sem duplicação. A suíte de cobertura mede `planejar.js` e `horarios.js` junto dos demais serviços centrais. Os cenários das telas continuam em `frontend/src/pages/Mapa.test.jsx`. Consulte a [seção 21 da documentação](DOCUMENTACAO.md#21-entrega-de-engenharia-de-requisitos-testes-e-qualidade) e a [medição por módulo](evidencias/medicao.json).

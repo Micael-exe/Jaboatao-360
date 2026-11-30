@@ -8,11 +8,15 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env.local servidor.mjs",
     "migrate": "node --env-file-if-exists=.env.local banco/migrar.mjs",
-    "test": "node --env-file-if-exists=.env.teste.local --test verificar-email.test.mjs banco/contas.test.mjs",
-    "lint": "eslint . --max-warnings=0",
+    "test": "node --env-file-if-exists=.env.teste.local --test verificar-email.test.mjs banco/contas.test.mjs ../tests/unit/regras.test.mjs ../tests/integration/bdd.test.mjs ../tests/unit/planejamento.test.mjs",
+    "lint": "cd .. && eslint --config backend/eslint.config.mjs backend src tests/unit tests/integration tests/e2e tests/non-functional/medir.mjs --max-warnings=0",
     "build": "node scripts/build.mjs",
     "start:dist": "node --env-file-if-exists=.env.local dist/servidor.mjs",
-    "migrate:dist": "node --env-file-if-exists=.env.local dist/migrar.mjs"
+    "migrate:dist": "node --env-file-if-exists=.env.local dist/migrar.mjs",
+    "coverage": "node --env-file-if-exists=.env.teste.local --experimental-test-coverage --test-coverage-lines=70 --test-coverage-include=\"**/backend/banco/{api,conexao,dados,migrar}.mjs\" --test-coverage-include=\"**/backend/verificar-email.mjs\" --test-coverage-include=\"**/src/regras.mjs\" --test-coverage-include=\"**/frontend/src/mapa/{planejar,horarios}.js\" --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage.lcov --test verificar-email.test.mjs banco/contas.test.mjs ../tests/unit/regras.test.mjs ../tests/integration/bdd.test.mjs ../tests/unit/planejamento.test.mjs",
+    "test:e2e": "node --env-file-if-exists=.env.teste.local ../tests/e2e/roteiro.mjs",
+    "test:carga": "node --env-file-if-exists=.env.teste.local ../tests/non-functional/medir.mjs",
+    "test:k6": "node --env-file-if-exists=.env.teste.local ../tests/non-functional/medir.mjs --k6"
   },
   "dependencies": {
     "mysql2": "^3.15.3"

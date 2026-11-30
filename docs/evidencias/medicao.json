@@ -1,0 +1,79 @@
+{
+  "modulos": {
+    "backend/banco/api.mjs": {
+      "cobertas": 133,
+      "total": 138
+    },
+    "backend/banco/conexao.mjs": {
+      "cobertas": 25,
+      "total": 25
+    },
+    "backend/banco/dados.mjs": {
+      "cobertas": 129,
+      "total": 129
+    },
+    "backend/banco/migrar.mjs": {
+      "cobertas": 44,
+      "total": 47
+    },
+    "backend/verificar-email.mjs": {
+      "cobertas": 93,
+      "total": 97
+    },
+    "frontend/src/mapa/horarios.js": {
+      "cobertas": 61,
+      "total": 62
+    },
+    "frontend/src/mapa/planejar.js": {
+      "cobertas": 66,
+      "total": 68
+    },
+    "src/regras.mjs": {
+      "cobertas": 25,
+      "total": 25
+    }
+  },
+  "cobertas": 576,
+  "total": 591,
+  "cobertura_pct": 97.46,
+  "linhas_fisicas_nao_vazias": 3615,
+  "bugs_registrados": 0,
+  "bugs_por_kloc": 0,
+  "data_local": "2026-11-30",
+  "commit_base": "31b6067dd09dae89889de67a7584a83b0cc922c6",
+  "ambiente": "Windows, Node.js 22.19.0, MySQL 8.0.44; MySQL local por adaptador do cliente nativo. No workflow, mysql2 por TCP.",
+  "frontend": {
+    "arquivos": 15,
+    "aprovados": 92
+  },
+  "backend_dominio": {
+    "aprovados_incluindo_agrupadores": 27,
+    "falhas": 0,
+    "ignorados": 0
+  },
+  "e2e": {
+    "navegador": "Microsoft Edge headless",
+    "aprovado": true,
+    "etapas": [
+      "cadastro",
+      "gravação de roteiro",
+      "logout",
+      "login",
+      "recuperação do roteiro"
+    ],
+    "campos_com_rotulo": {
+      "cadastro_turista": 5,
+      "login_turista": 2
+    }
+  },
+  "carga": {
+    "ferramenta": "Node.js",
+    "requisicoes": 100,
+    "concorrencia": 4,
+    "falhas": 0,
+    "p95_ms": 13.44
+  },
+  "k6": "Configurado no workflow. Execução da nova revisão pendente do push.",
+  "consulta_bugs": "https://api.github.com/repos/Micael-exe/Jaboatao-360/issues?state=all&labels=bug&per_page=100",
+  "ci_base": "https://github.com/Micael-exe/Jaboatao-360/actions/runs/46320534759"
+}

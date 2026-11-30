@@ -7,6 +7,7 @@
 Plataforma digital de turismo e comércio local de Jaboatão dos Guararapes – PE, com mapa interativo, planejamento de roteiros e divulgação de empreendedores da cidade.
 
 [![CI](https://github.com/Micael-exe/jaboatao-360/actions/workflows/ci.yml/badge.svg)](https://github.com/Micael-exe/jaboatao-360/actions/workflows/ci.yml)
+[![Cobertura de linhas do núcleo: 97,46%](https://img.shields.io/badge/cobertura_do_n%C3%BAcleo-97.46%25-12665d)](docs/evidencias/medicao.json)
 ![Status](https://img.shields.io/badge/status-em%20desenvolvimento-yellow)
 ![Versão](https://img.shields.io/badge/vers%C3%A3o-1.9-12665d)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
@@ -532,6 +533,23 @@ O projeto busca contribuir para:
 
 ---
 
+## Entrega de Engenharia de Qualidade
+
+O [relatório em PDF](docs/RELATORIO_QUALIDADE.pdf) reúne a visão, os requisitos, o backlog MoSCoW, as histórias, a matriz ISO 25010 e os resultados. A [seção 21 da documentação](docs/DOCUMENTACAO.md#21-entrega-de-engenharia-de-requisitos-testes-e-qualidade) descreve a rastreabilidade e a reprodução dos ensaios.
+
+| Local | Conteúdo |
+|---|---|
+| `src/`, `frontend/src/` e `backend/` | Regras compartilhadas, interface e serviços da aplicação |
+| `tests/unit/` | Regras, documentos e limites de horário |
+| `tests/integration/` | Contas, MySQL e cinco histórias Gherkin executáveis |
+| `tests/e2e/` | Jornada do turista em navegador real |
+| `tests/non-functional/` | Carga controlada com executor local ou Grafana k6 |
+| `docs/evidencias/` | Cobertura e registro da medição local de 30/11/2026 |
+
+Com MySQL de testes e dependências instaladas, rode em `backend/`: `npm run coverage`, `node scripts/metricas.mjs` e `npm run test:carga`. Após o build do frontend, rode `npm run test:e2e`. Com k6 instalado, rode `npm run test:k6`. O badge de cobertura remete à medição da entrega; cada nova CI verifica o limiar e guarda seu relatório LCOV.
+
+---
+
 ## Contexto acadêmico e equipe
 
 Projeto desenvolvido no curso de **Análise e Desenvolvimento de Sistemas (ADS)**, aplicando na prática:
@@ -546,7 +564,11 @@ Projeto desenvolvido no curso de **Análise e Desenvolvimento de Sistemas (ADS)*
 
 | Nome | Papel |
 |---|---|
-| _A preencher_ | _A preencher_ |
+| Emilly Figueiredo | Product Owner, requisitos e priorização do backlog |
+| Antony Pedro | SQA, arquitetura de testes, métricas e revisão das evidências |
+| Micael Marcos | DevOps, GitHub Actions e evidências da esteira |
+| Jemerson Luiz | Desenvolvimento full stack, API e persistência |
+| Caio Henrique | Automação unitária e BDD, integração, E2E e carga |
 
 ---
 

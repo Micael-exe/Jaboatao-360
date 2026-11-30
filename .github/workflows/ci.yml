@@ -72,7 +72,26 @@ jobs:
           node-version: 22
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
-      - run: npm test
+      - name: Testes de negócio, BDD e cobertura mínima de 70%
+        run: npm run coverage
+      - name: Conferir o escopo de cobertura
+        run: node scripts/metricas.mjs > metricas-ci.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cobertura-negocio
+          path: |
+            backend/coverage.lcov
+            backend/metricas-ci.json
+      - name: Preparar a interface para o navegador
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund && npm run build
+      - name: Jornada no navegador com MySQL
+        run: npm run test:e2e
+      - uses: grafana/setup-k6-action@v1
+        with:
+          k6-version: '1.0.0'
+      - name: Teste de carga local da API
+        run: npm run test:k6
       - run: npm run build
       - run: npm run migrate:dist
       - name: Verificar a API gerada
