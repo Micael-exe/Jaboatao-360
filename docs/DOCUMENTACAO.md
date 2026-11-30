@@ -2,7 +2,7 @@
 
 Projeto **Jaboatão 360** · Frontend (React + Vite + Tailwind), API Node.js e MySQL 8
 
-Versão da documentação: **1.9** · Atualizado em 25/11/2026
+Versão da documentação: **1.9** · Atualizado em 30/11/2026
 
 O histórico abaixo acompanha a evolução do projeto. Para configurar a versão atual, siga os [primeiros passos do README](../README.md#primeiros-passos). A seção 20 descreve as contas, a persistência e as migrações disponíveis desde a versão 1.9.
 
@@ -410,6 +410,7 @@ Para evitar o aspecto de página gerada por modelo, a home foi simplificada:
 
 | Versão | Seções | Resumo |
 |---|---|---|
+| **1.9 · qualidade** | 21 | Requisitos, aceite, medições e relatório acadêmico |
 | **1.9** | 20 | Contas, sessões, dados pessoais e migrações versionadas no MySQL |
 | **1.8.2** | 19 | Migração do cadastro para a Email Intelligence API da Abstract |
 | **1.8.1** | 18 | Migração da consulta de entregabilidade para a Verifalia e tratamento de verificações em andamento |
@@ -1120,3 +1121,150 @@ npm run build
 **Publicação.** Distribua todo o conteúdo de `backend/dist/` junto de `backend/package.json` e `backend/package-lock.json`, mantendo `dist/` ao lado desses dois arquivos. No servidor, execute `npm ci --omit=dev` para instalar as dependências de execução, incluindo `mysql2`. O build já inclui os módulos compartilhados com o frontend. Forneça a configuração do banco e da Abstract no ambiente ou em `.env.local` na pasta do pacote. Execute `npm run migrate:dist` para atualizar o banco escolhido e `npm run start:dist` para iniciar a API. Os comandos `npm start` e `npm run migrate` continuam disponíveis para quem trabalha com o código-fonte.
 
 **Integração contínua.** O trabalho do backend no GitHub Actions instala as dependências pelo lockfile, roda lint, testes e build. Depois executa as migrações empacotadas no banco `j360_build_ci` do serviço temporário de MySQL 8, inicia o servidor gerado e consulta `GET /api/sessao` para conferir a resposta de uma sessão anônima.
+
+---
+
+## 21. Entrega de Engenharia de Requisitos, Testes e Qualidade
+
+[Relatório de qualidade em PDF](RELATORIO_QUALIDADE.pdf) · [Medição registrada](evidencias/medicao.json) · [Cobertura LCOV](evidencias/negocio.info)
+
+### 21.1 Visão do produto e descoberta
+
+O Jaboatão 360 reúne atrativos, comércios e planejamento de passeios em Jaboatão dos Guararapes. O problema de projeto é ajudar a pessoa a escolher os lugares, montar uma sequência compatível com o tempo disponível e recuperar as escolhas depois de entrar novamente.
+
+#### Responsabilidades confirmadas pela equipe
+| Integrante | Responsabilidade principal |
+|---|---|
+| Emilly Figueiredo | Product Owner, requisitos e priorização do backlog |
+| Antony Pedro | SQA, arquitetura de testes, métricas e revisão das evidências |
+| Micael Marcos | DevOps, GitHub Actions e evidências da esteira |
+| Jemerson Luiz | Desenvolvimento full stack, API e persistência |
+| Caio Henrique | Automação unitária e BDD, integração, E2E e carga |
+
+#### Elicitação retrospectiva · 30/11/2026
+**Técnica 1 — benchmarking documental.** Comparamos como dois serviços apoiam a descoberta e a recuperação de locais. O portal municipal VIVER.JG apresenta um roteiro cultural com horários e destinos (N1). Na ajuda do Google Maps, listas pessoais guardam lugares favoritos ou que se pretende visitar (N2). Decisão de produto: oferecer filtros e paradas com horário, além de salvar roteiros e favoritos por conta. A observação compara funções publicadas e não mede satisfação. [VIVER.JG](https://viver.jaboatao.pe.gov.br/turismo/onde-ir/roteiros/historia-e-cultura) · [Google Maps](https://support.google.com/maps/answer/7280933?hl=pt-BR)
+
+**Técnica 2 — modelagem de personas.** Derivamos três perfis hipotéticos do público do README e do benchmarking. P1, turista com uma tarde livre, precisa organizar visitas dentro do horário (N1). P2, morador que volta a um comércio, precisa recuperar favoritos e histórico (N2). P3, responsável por um negócio, precisa distinguir dados pessoais dos dados da empresa (N3). Para os três, o uso de dispositivos compartilhados exige acesso por conta e saída da sessão (N4). Essas personas orientam a revisão do MVP e ainda exigem validação com pessoas reais.
+
+### 21.2 Requisitos, regras e backlog
+
+**Leitura da matriz.** N1 = planejar visitas, N2 = recuperar escolhas, N3 = representar o negócio, N4 = proteger a conta. M = Must, S = Should. Todos os RFs abaixo estão presentes no MVP. Os códigos CT identificam testes executáveis.
+
+| ID · origem | Entrega funcional verificável | Prioridade · teste |
+|---|---|---|
+| RF01 · N4 | Cadastrar uma conta e verificar a entregabilidade do e-mail | M · CT03, CT11 |
+| RF02 · N4 | Entrar com e-mail, senha e categoria | M · CT04, CT08 |
+| RF03 · N4 | Encerrar a sessão da conta | M · CT07, CT08 |
+| RF04 · N1 | Descobrir atrativos e selecionar locais no mapa | M · CT12 |
+| RF05 · N1 | Calcular visitas compatíveis com os horários | M · CT09, CT10 |
+| RF06 · N1/N2 | Gravar e recuperar um roteiro com paradas ordenadas | M · CT05, CT08 |
+| RF07 · N2 | Pesquisar e filtrar o comércio local | S · CT13 |
+| RF08 · N2 | Guardar um estabelecimento favorito por conta | S · CT06, CT13 |
+| RF09 · N2 | Salvar interesses e opções de notificação | S · CT14, CT15 |
+| RF10 · N2 | Registrar e remover visitas do histórico | S · CT14 |
+| RF11 · N3 | Editar perfil e manter dados do negócio conforme a categoria | M · CT02, CT15 |
+| RF12 · N2 | Recuperar o rascunho do roteiro da conta | S · CT15 |
+
+**MoSCoW fora do MVP.** Could — QR nos atrativos e passaporte de conquistas, condicionados à validação com parceiros. Won’t nesta entrega — aplicativo mobile nativo e publicação automática de um negócio cadastrado na vitrine. A vitrine atual usa o catálogo do projeto.
+
+**Regras de negócio.** RN01: senha com pelo menos seis caracteres, maiúscula, número e símbolo (RF01, CT01). RN02: cadastro de empresa exige CNPJ válido (RF11, CT02/15). RN03: rejeitar e-mail inválido ou inconclusivo e limitar a consulta independente a dez por janela/origem (RF01, CT11). RN04: somente o titular grava sua conta, na revisão atual (RF02/06, CT15). RN05: caber até o minuto de fechamento, inclusive (RF05, CT09). RN06: sair revoga a sessão atual (RF03, CT07).
+
+### 21.3 Histórias de usuário e aceite
+
+Os cinco arquivos em `tests/integration/features/` usam Gherkin em português. O executor `bdd.test.mjs` lê os passos Dado, Quando e Então do subconjunto utilizado, associa cada frase a código e falha se faltar uma implementação. Cada cenário usa uma conta sintética distinta.
+
+#### US01 · Criar conta | RF01 · CT03
+Como visitante, quero criar minha conta para guardar meus passeios.
+**Dado** um visitante com endereço de teste entregável. **Quando** envia um cadastro de turista. **Então** recebe uma sessão da conta criada.
+
+#### US02 · Entrar | RF02 · CT04
+Como titular da conta, quero entrar com minha senha para recuperar meus dados.
+**Dado** um turista já cadastrado. **Quando** tenta entrar com uma senha incorreta. **Então** recebe 401 e nenhuma nova sessão.
+
+#### US03 · Guardar um roteiro | RF06 · CT05
+Como turista, quero guardar as paradas em ordem para consultar o passeio em outro acesso.
+**Dado** um turista já cadastrado. **Quando** salva duas paradas e entra de novo. **Então** recebe as mesmas paradas em ordem.
+
+#### US04 · Recuperar um favorito | RF08 · CT06
+Como morador, quero marcar um comércio favorito para reencontrar o estabelecimento.
+**Dado** um turista já cadastrado. **Quando** favorita um comércio do catálogo. **Então** a conta contém aquele favorito.
+
+#### US05 · Sair | RF03 · CT07
+Como usuário de um computador compartilhado, quero encerrar a sessão para proteger meus dados.
+**Dado** um turista já cadastrado. **Quando** sai da conta. **Então** o cookie anterior não permite consultar a conta.
+
+### 21.4 Qualidade do produto e indicadores
+
+As metas abaixo operacionalizam características da ISO/IEC 25010 no contexto deste MVP. Os resultados referem-se à revisão local preparada a partir do commit 31b6067, com dados sintéticos e dependências externas controladas.
+
+| RNF · característica | Meta e método | Evidência observada |
+|---|---|---|
+| RNF01 · Segurança | 100% de rejeição nos casos previstos de senha errada, escrita em outra conta e escrita após logout | CT04/15 aprovados. Respostas 401, 409 e 401, respectivamente |
+| RNF02 · Confiabilidade | 0 sobrescritas nos casos de revisão obsoleta e referência inválida; preservar os dados após novo login | CT05/15 aprovados. Roteiro com duas paradas recuperado em ordem |
+| RNF03 · Usabilidade | 100% dos campos de texto, e-mail e senha dos formulários de turista com rótulo associado no navegador | CT08 verifica cadastro e login, 5 + 2 campos. Indicador técnico limitado a esses formulários |
+| RNF04 · Desempenho | GET de sessão anônima: p95 < 250 ms e 0 falhas em 100 requisições locais, 4 clientes | p95 = 13,44 ms e 0 falhas na execução nativa; cenário equivalente preparado para k6 |
+| RNF05 · Manutenibilidade | Cobrir ≥ 70% das linhas dos serviços centrais declarados | 576 de 591 linhas, 97,46%. O comando de cobertura falha abaixo de 70% |
+| RNF06 · Qualidade estática | 0 erros de lint em ambas as camadas e 0 avisos aceitos pelo lint do backend | ESLint aprovado no frontend e backend; ambos os builds concluídos |
+
+**Densidade de bugs registrados.** Em 30/11/2026, a consulta das issues abertas e fechadas com rótulo `bug` retornou 0. Base de 3.615 linhas físicas não vazias de JS/JSX/MJS da aplicação, incluindo comentários e excluindo testes, scripts, configurações e saídas geradas. Resultado: 0 / 3,615 KLOC = **0,00 bugs registrados/KLOC**. Defeitos sem ticket ou sem rótulo ficam fora do indicador. Registrar cada defeito confirmado e repetir por entrega. [Consulta do indicador](https://api.github.com/repos/Micael-exe/Jaboatao-360/issues?state=all&labels=bug&per_page=100)
+
+### 21.5 Plano de testes e técnicas de caixa-preta
+
+**Estratégia.** Priorizar isolamento entre contas, persistência e limites do planejamento. A base da pirâmide verifica regras puras e respostas simuladas. A integração exercita HTTP, migrações e MySQL em esquemas descartáveis. No topo, um navegador real usa as telas de cadastro, roteiros, perfil e login. O teste de carga tem objetivo e limiares próprios.
+
+| Caso e técnica | Dados de entrada | Resultado esperado |
+|---|---|---|
+| CT01 · BVA da senha | 5, 6 e 7 caracteres com maiúscula, símbolo e número | Recusar 5; aceitar 6 e 7 |
+| CT02 · EP de documentos | E-mail bem/malformado; CNPJ com dígitos válidos, inválidos ou repetidos | Separar cada classe e recusar documento inválido |
+| CT09 · BVA de horário | Visita de 30 min termina às 14h59, 15h00 ou 15h01; fechamento às 15h | Incluir nos dois primeiros casos e excluir no último |
+| CT11 · BVA de consultas | 10 consultas aceitas e 11ª na mesma janela | 11ª recebe HTTP 429, provedor consultado dez vezes |
+| CT11 · EP da Abstract | Entregável, inexistente, cheia, desconhecida, serviço indisponível | Válido, inválido, inconclusivo ou falha temporária conforme a classe |
+| CT15 · EP de propriedade/revisão | Titular atual, outra conta, revisão antiga ou referência inválida | Gravar o válido; recusar os demais preservando o estado |
+
+**Mapa dos testes.** CT01/02 em `tests/unit/regras.test.mjs`; CT03–07 nas cinco features de integração; CT08 em `tests/e2e/`; CT09/10 em `tests/unit/planejamento.test.mjs`; CT11 em `backend/verificar-email.test.mjs`; CT12 em `frontend/src/pages/Mapa.test.jsx`; CT13 em `Comercio.test.jsx`; CT14 em `Perfil.test.jsx`; CT15 em `tests/integration/contas.test.mjs`.
+
+**Entrada e saída.** Node 22, dependências do lockfile, MySQL com permissão para esquemas temporários; build do frontend e Chrome/Edge para o E2E. Aprovar somente com suítes, lint, cobertura, builds, E2E e limiares não funcionais aprovados. A conexão com a Abstract é simulada. A persistência passa por MySQL real.
+
+### 21.6 Cobertura e evidências de execução
+
+O Node coleta cobertura V8 durante testes unitários e de integração. A medição inclui os oito módulos abaixo. O denominador é a contagem de linhas reportada pelo executor para esse escopo. A análise não mede a cobertura geral de todos os componentes React.
+
+| Serviço central | Linhas cobertas / medidas |
+|---|---|
+| API de contas e sessões · backend/banco/api.mjs | 133 / 138 |
+| Transações e conexão · backend/banco/conexao.mjs | 25 / 25 |
+| Persistência e validação · backend/banco/dados.mjs | 129 / 129 |
+| Migrações · backend/banco/migrar.mjs | 44 / 47 |
+| Entregabilidade · backend/verificar-email.mjs | 93 / 97 |
+| Horários · frontend/src/mapa/horarios.js | 61 / 62 |
+| Planejamento · frontend/src/mapa/planejar.js | 66 / 68 |
+| Regras compartilhadas · src/regras.mjs | 25 / 25 |
+| **Total** | **576 / 591 = 97,46%** |
+
+**Resultados locais.** Frontend: 92 testes em 15 arquivos. Backend/domínio: 27 resultados aprovados, contando os testes que agrupam subtestes. A jornada em navegador é executada separadamente. No Windows local, o MySQL 8.0.44 recebeu as operações por um adaptador do cliente nativo; no GitHub Actions a suíte usa o driver mysql2 e TCP. O teste de navegador usa o frontend de distribuição, o manipulador HTTP de contas e o banco isolado.
+
+**Rastreabilidade de exemplo.** N1 (planejar horários) → persona P1 → RF05 → RN05 → CT09 (três limites do fechamento) → suíte de cobertura. N2 (recuperar escolhas) → RF06 → US03 → CT05 em HTTP e CT08 no navegador → etapas de cobertura e E2E da CI. Em `docs/evidencias/` ficam a medição por arquivo e o registro da rodada local.
+
+### 21.7 Carga, IA e entrega à banca
+
+#### Teste não funcional
+Carga controlada exclusivamente contra a API local. Quatro clientes enviaram 100 consultas ao endpoint GET /api/sessao sem cookie. Cada cliente verificou HTTP 200 e corpo null. A rodada com Node.js registrou **13,44 ms de p95**, **100 respostas corretas** e **0 falhas**. O p95 corresponde ao 95º valor das 100 latências ordenadas. Este ensaio caracteriza a leitura anônima; as gravações autenticadas e a capacidade em produção exigem ensaios próprios.
+
+O cenário em `tests/non-functional/sessao.k6.js` reproduz o contrato com quatro usuários virtuais e 100 iterações. O workflow instala Grafana k6 e reprova por falha HTTP, resposta incorreta, volume incompleto ou p95 ≥ 250 ms. A rodada local acima foi feita por Node.js. O resultado oficial do k6 será produzido ao publicar esta alteração.
+
+#### Uso de IA na qualidade
+Na seção 6 da documentação, a equipe registrou o uso do Claude para sugerir cenários, conferir fixtures e identificar risco de colisão entre identificadores. Nesta revisão, o ChatGPT/Codex apoiou a escrita dos limites de senha e horário, das cinco features, da jornada no navegador e da matriz de rastreabilidade. Os critérios foram confrontados com o código e os resultados foram medidos nos executores. Nomes e responsabilidades foram confirmados pela equipe. Entrevistas, respostas de usuários e notas da banca não foram fornecidas.
+
+#### Publicação e demonstração
+O repositório é público. A execução #75 do commit de base 31b6067 passou no frontend e backend em 29/11/2026. A nova esteira precisa rodar no push ou PR desta entrega. Para a banca: mostrar a execução verde do SHA entregue e o artefato de cobertura; cadastrar um turista, salvar um roteiro, sair, entrar novamente e recuperar as paradas. Cada integrante explica suas decisões e um caso de falha da sua área.
+
+[Repositório público](https://github.com/Micael-exe/Jaboatao-360) · [GitHub Actions](https://github.com/Micael-exe/Jaboatao-360/actions/workflows/ci.yml) · [CI #75 da base](https://github.com/Micael-exe/Jaboatao-360/actions/runs/46320534759)
+
+### 21.8 Reprodução, acompanhamento e apresentação
+
+1. Na raiz do clone, mantenha `src/`, `frontend/` e `backend/` como pastas irmãs. A fonte canônica das validações é `src/regras.mjs`. O frontend mantém sua interface de importação anterior. O backend empacotado inclui esse módulo.
+2. Em `frontend/`: `npm ci --include=dev`, `npm run lint`, `npm test` e `npm run build`. Em `backend/`: `npm ci --include=dev` e `npm run lint`. Configure o MySQL de testes conforme a seção 20.7. Nenhuma etapa de teste precisa da chave real da Abstract.
+3. Em `backend/`, execute `npm run coverage`. A suíte gera `coverage.lcov`, confere o mínimo global de 70% e devolve erro à CI se o mínimo falhar. Em seguida, `node scripts/metricas.mjs` valida a presença dos oito módulos e exibe numerador, denominador e linhas físicas de produção. Para atualizar a densidade no PowerShell, consulte as issues com o rótulo bug, exclua PRs, defina `$env:BUGS_REGISTRADOS='0'` substituindo 0 pela contagem observada e rode o script. Registre data, commit, novos totais e escopo a cada entrega. O badge de cobertura no README identifica a fotografia documentada; os artefatos da CI registram as revisões posteriores.
+4. Com a interface compilada, em `backend/`, execute `npm run test:e2e`. O script inicia uma API própria em loopback, MySQL temporário e um navegador com perfil descartável. Procura Chrome ou Chromium no Linux e Edge no Windows. Pode-se indicar outro navegador com a variável `CHROME_BIN`. O teste usa cadastros fictícios e verifica persistência e rótulos no DOM.
+5. Em `backend/`, rode `npm run test:carga` para a medição nativa e, com o Grafana k6 instalado, `npm run test:k6` para a medição independente da CI. Cada execução cria e remove seu próprio esquema `j360_teste_...`; a API de ensaio aceita conexões apenas locais. O k6 verifica o corpo, status, quantidade de iterações e p95. Os tempos não são comparáveis sem máquina, escopo e carga equivalentes.
+6. Abra a execução de Actions do SHA entregue. Confira os dois jobs, o passo k6 e o artefato `cobertura-negocio`. Anexe ao acompanhamento o link dessa rodada. A única CI anteriormente comprovada é a da base #75; a entrega incremental deve receber sua própria execução verde. Para a banca, valide previamente MySQL e a chave da Abstract no ambiente da apresentação. Os marcos acadêmicos passados não foram reconstruídos com datas fictícias.

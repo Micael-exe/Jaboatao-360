@@ -1,5 +1,5 @@
 import { catalogo, interessesDisponiveis } from '../../frontend/src/data/dados.js'
-import { cnpjValido } from '../../frontend/src/data/regras.js'
+import { cnpjValido } from '../../src/regras.mjs'
 
 export class Falha extends Error {
   constructor(status, mensagem) { super(mensagem); this.status = status }

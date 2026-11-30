@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
-import { senhaValida } from '../../frontend/src/data/regras.js'
+import { senhaValida } from '../../src/regras.mjs'
 import { transacao } from './conexao.mjs'
 import { carregar, exigir, Falha, normalizarEmail, persistir, validarAlteracoes, validarConta } from './dados.mjs'
 

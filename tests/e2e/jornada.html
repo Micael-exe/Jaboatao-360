@@ -1,0 +1,71 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Jornada de teste</title>
+<iframe title="Jaboatão 360" src="/cadastro" style="width:100%;height:80vh"></iframe>
+<script type="module">
+const frame = document.querySelector('iframe')
+const doc = () => frame.contentDocument
+const pausa = ms => new Promise(r => setTimeout(r, ms))
+async function esperar(fn, mensagem) {
+  for (let i = 0; i < 150; i++) {
+    const resultado = fn()
+    if (resultado) return resultado
+    await pausa(100)
+  }
+  throw Error(mensagem)
+}
+async function preencher(seletor, valor) {
+  const el = await esperar(() => doc().querySelector(seletor), seletor)
+  const w = frame.contentWindow
+  Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, 'value').set.call(el, valor)
+  el.dispatchEvent(new w.Event('input', { bubbles: true }))
+}
+async function clicar(texto) {
+  const b = await esperar(() => [...doc().querySelectorAll('button')].find(b => !b.disabled && b.textContent.trim() === texto), texto)
+  b.click()
+}
+async function pagina(path, seletor) {
+  await esperar(() => frame.contentWindow.location.pathname === path && doc().querySelector(seletor), 'Página '+path+' '+seletor)
+}
+const rotulos = {}
+function verificarRotulos(tela) {
+  const campos = [...doc().querySelectorAll('form input:not([type="checkbox"])')]
+  if (campos.length === 0 || campos.some(c => ![...c.labels].some(l => l.textContent.trim()))) {
+    throw Error('Campo sem rótulo em '+tela)
+  }
+  rotulos[tela] = campos.length
+}
+const email = crypto.randomUUID()+'@example.test'
+const senha = 'Passeio1!'
+const nome = 'Praias • '+crypto.randomUUID()
+const etapas = []
+try {
+  await preencher('#cadastro-turista-nome','Teste de ponta a ponta')
+  verificarRotulos('cadastro')
+  await preencher('#cadastro-turista-email', email)
+  await preencher('#cadastro-turista-senha', senha)
+  await preencher('#cadastro-turista-confirmar', senha)
+  await clicar('Criar conta')
+  await pagina('/perfil','button')
+  etapas.push('cadastro')
+  frame.src = '/roteiros'
+  await preencher('input[placeholder="Nome do roteiro"]', nome)
+  await clicar('+ Adicionar')
+  await clicar('Salvar roteiro')
+  await esperar(() => doc().body.textContent.includes('Roteiro salvo com sucesso'), 'confirmação de gravação')
+  etapas.push('roteiro salvo')
+  frame.src = '/perfil'
+  await clicar('Sair da conta')
+  await pagina('/login','#login-turista-email')
+  verificarRotulos('login')
+  etapas.push('logout')
+  await preencher('#login-turista-email', email)
+  await preencher('#login-turista-senha', senha)
+  await clicar('Entrar')
+  await pagina('/perfil','button')
+  frame.src = '/roteiros'
+  await esperar(() => [...doc().querySelectorAll('h1,h2,h3,h4')].some(h => h.textContent === nome), 'roteiro recuperado')
+  etapas.push('recuperação após login')
+  await fetch('/__resultado', { method:'POST',body:JSON.stringify({ etapas, rotulos }) })
+} catch (e) {
+  await fetch('/__resultado', { method:'POST',body:JSON.stringify({ etapas, erro:e.message, pagina:frame.contentWindow.location.pathname }) })
+}
+</script></html>

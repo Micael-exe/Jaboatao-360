@@ -1,5 +1,5 @@
-import rede from './rede.json'
-import { janelas, dias } from './horarios'
+import rede from './rede.json' with { type: 'json' }
+import { janelas, dias } from './horarios.js'
 
 // A rede ordena as alternativas para a busca limitada. Apenas a validação
 // determinística dos horários pode colocar uma parada no resultado.
