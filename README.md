@@ -564,11 +564,11 @@ Projeto desenvolvido no curso de **Análise e Desenvolvimento de Sistemas (ADS)*
 
 | Nome | Papel |
 |---|---|
-| Emilly Figueiredo | Product Owner, requisitos e priorização do backlog |
-| Antony Pedro | SQA, arquitetura de testes, métricas e revisão das evidências |
-| Micael Marcos | DevOps, GitHub Actions e evidências da esteira |
-| Jemerson Luiz | Desenvolvimento full stack, API e persistência |
-| Caio Henrique | Automação unitária e BDD, integração, E2E e carga |
+| Jemerson Luiz | Product Owner, requisitos e priorização do backlog |
+| Emilly Figueiredo | Frontend e Documentation Lead |
+| Micael Marcos | DevOps, GitHub Actions, SQA e evidências da esteira |
+| Antony Pedro | Desenvolvimento full stack, API e persistência |
+| Caio Henrique | Automação unitária e BDD, integração, E2E, SQA e carga |
 
 ---
 
