@@ -157,7 +157,12 @@ export default function Mapa() {
   const pontoNaTela = origem && `${origem.lat.toFixed(4)}, ${origem.lng.toFixed(4)}`
   return <PaginaGuia pagina="mapa" titulo="Mapa interativo"
     descricao="Escolha os lugares que quer visitar e veja por onde começar o passeio.">
-    <nav className="exp-mode exp-mode-cards" aria-label="Modo do mapa"><div className="exp-mode-heading"><strong>Como você quer explorar?</strong><span>Escolha um modo para começar seu passeio.</span></div><button type="button" aria-pressed={modo === "explorar"} onClick={() => { cancelar(); setModo("explorar") }}><span className="exp-mode-icon" aria-hidden="true">&#x1F5FA;</span><span className="exp-mode-copy"><strong>Explorar no mapa</strong><small>Veja todos os locais, horários e detalhes no mapa.</small></span><span className="exp-mode-arrow" aria-hidden="true">&#x2192;</span></button><button type="button" aria-pressed={modo === "roteiro"} onClick={() => setModo("roteiro")}><span className="exp-mode-icon" aria-hidden="true">&#x1F9ED;</span><span className="exp-mode-copy"><strong>Descobrir lugares e montar roteiro</strong><small>Deslize os cartões e monte seu passeio personalizado.</small></span><span className="exp-mode-arrow" aria-hidden="true">&#x2192;</span></button></nav>
+    <nav className="exp-mode" aria-label="Modo do mapa">
+      <button type="button" aria-pressed={modo === 'explorar'}
+        onClick={() => { cancelar(); setModo('explorar') }}>Explorar no mapa</button>
+      <button type="button" aria-pressed={modo === 'roteiro'}
+        onClick={() => setModo('roteiro')}>Descobrir lugares e montar roteiro</button>
+    </nav>
     {modo === "explorar" ? <ExplorarMapa /> : !tipoRoteiro ? <EscolherRoteiro onCriar={abrirPersonalizado} onSelecionar={selecionarPronto} salvos={salvos} ocupado={ocupado} erro={erro}/> : (
     <>
     <div className="route-back"><button type="button" onClick={voltarEscolha}>← Escolher outro modo de roteiro</button>{nomeRoteiro&&<strong>{nomeRoteiro}</strong>}</div>

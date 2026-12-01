@@ -162,3 +162,31 @@ Na versão 1.9, o resultado do mapa passou a poder ser salvo na conta e reaberto
 ## Evidência de qualidade do planejamento
 
 Os casos CT-09 e CT-10 em `tests/unit/planejamento.test.mjs` verificam a visita que termina um minuto antes, no minuto exato ou um minuto após o fechamento, além de turnos noturnos e paradas sem duplicação. A suíte de cobertura mede `planejar.js` e `horarios.js` junto dos demais serviços centrais. Os cenários das telas continuam em `frontend/src/pages/Mapa.test.jsx`. Consulte a [seção 21 da documentação](DOCUMENTACAO.md#21-entrega-de-engenharia-de-requisitos-testes-e-qualidade) e a [medição por módulo](evidencias/medicao.json).
+
+## Exploração em lista e mapa
+
+O cabeçalho de `/mapa` usa a foto da Home. Logo abaixo, uma linha verde identifica o modo ativo. A busca e os filtros de categoria aparecem antes do mapa. Em telas a partir de 850 px, a lista de locais fica à esquerda e o mapa à direita. Em larguras menores, o mapa fica acima da lista. Quando as categorias excedem a largura disponível, a faixa permite rolagem horizontal.
+
+| Elemento | Apresentação e uso |
+|---|---|
+| Marcadores | Cada local com coordenadas recebe um ícone de sua categoria em verde-maré (`--h-verde`, `#12665d`). A lista usa o mesmo desenho junto ao nome, inclusive nos resultados sem coordenadas. O ícone acompanha a categoria do local quando os filtros ou a ordenação mudam. O marcador do local selecionado ganha fundo verde-escuro. |
+| Lista e ficha | A lista mostra nome, categoria, bairro e distância quando disponíveis. A seleção pela lista leva o foco ao título da ficha. Selecionar um marcador abre seu balão e a mesma ficha. Os locais sem coordenadas continuam disponíveis em um grupo próprio. |
+| Partida e trajeto | O marcador circular azul identifica a partida. O controle **Enquadrar todos os pontos** fica sobre o mapa. A ficha permite escolher a partida, traçar ou remover a rota e consultar as estimativas de distância e tempo. |
+| Planejamento | As opções **Criar roteiro** e **Selecionar roteiro** usam texto. Nos cartões do passeio personalizado, os botões **Pular** e **Quero visitar** acompanham o gesto de deslizar e as setas do teclado. No roteiro calculado, os números continuam indicando a ordem das visitas. |
+
+Os símbolos ficam no arquivo local `frontend/src/mapa/icones-locais.svg`. Gastronomia usa garfo e faca, compras (shopping, comércio e artesanato) usa bolsa e hospedagem usa cama. Bar, parque, museu e patrimônio têm desenhos próprios. Praia usa guarda-sol, aventura usa vela e demais locais usam um pino. Ao selecionar um local, o símbolo fica branco sobre o verde-escuro para manter o contraste. O frontend carrega os ícones junto com a aplicação.
+
+Os pictogramas de gastronomia, compras, hospedagem, bar, parque, museu e patrimônio seguem os *pinlets* do Google Maps. Os símbolos complementares foram desenhados para o projeto. [Catálogo de ícones do Google Maps](https://developers.google.com/maps/documentation/places/web-service/icons) · [Arquivos vetoriais de referência](https://github.com/sine-zhang/travelfinder/tree/2cc525dbb5fbe0bb9b626660350f65f1ba213982/travelfinder-web/src/assets/icon)
+
+Os estilos de exploração ficam em `frontend/src/mapa/ExplorarMapa.css`, os da escolha de roteiro em `EscolherRoteiro.css` e os dos cartões em `frontend/src/pages/Mapa-swipe.css`. Os rótulos e marcadores do mapa dispensam emojis. A interface utiliza as dependências já declaradas no frontend.
+
+### Como conferir a apresentação
+
+1. Abra **Mapa**, filtre por **Praias** e compare o guarda-sol da lista com o do mapa. Confira também o garfo e a faca em **Gastronomia**, a bolsa em **Shoppings** e a cama em **Hospedagem**. Abra um lugar pela lista e outro pelo marcador.
+2. Na ficha de um local, marque a partida no mapa e trace o percurso. Confira a estimativa, remova a rota e use **Ver todos os locais** para restaurar os filtros.
+3. No celular, percorra as categorias e confira o mapa acima dos resultados. No computador, role a lista ao lado do mapa.
+4. Em **Descobrir lugares e montar roteiro**, abra um roteiro sugerido. Volte e crie um personalizado para conferir a seleção por cartões, a partida, o resultado e a opção de salvar.
+
+**Verificação do redesign anterior.** O frontend passou no lint e nos 92 testes. O build de produção terminou com aviso de tamanho do pacote principal. No Edge, em janelas de 1380 × 900 e 390 × 844 px, foram conferidos a disposição da lista, a numeração, a busca sem resultados, os filtros, a seleção pelo marcador e pela lista, as opções de partida e o roteiro temático. A sessão, a posição do GPS e a resposta da rota foram simuladas. A conferência das imagens de ruas do OpenStreetMap depende de acesso ao serviço externo. O zoom continua disponível; a animação de zoom por CSS foi desligada na exploração para permitir trocar de modo durante o reenquadramento.
+
+**Verificação dos ícones.** O lint, os 92 testes e o build do frontend passaram. No navegador, em larguras de 1380 e 390 px, foram conferidos o desenho e a cor dos símbolos, o destaque da seleção, os filtros e a abertura da ficha pelo marcador. A sessão, o GPS e a resposta de rota foram simulados nessa conferência.

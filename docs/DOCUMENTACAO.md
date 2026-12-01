@@ -138,9 +138,9 @@ Cada teste começa com o `localStorage` limpo, para que um teste não influencie
 
 ---
 
-## 6. Uso de IA para apoiar os cenários de teste
+## 6. Uso de IA no desenvolvimento e nos testes
 
-A IA (Claude, da Anthropic) foi usada como **assistente de planejamento de testes**, não como substituta da revisão humana.
+A equipe utilizou IA na criação do frontend e do backend, na reformulação do design das telas e na implementação dos testes automatizados. A IA também apoiou a revisão dos próprios testes. A equipe comparou os resultados esperados com as regras de negócio e os dados de exemplo e revisou as verificações de sucesso, de erro e de valores-limite. Os integrantes supervisionaram o trabalho, revisaram o código e as decisões de interface e conferiram os resultados da execução das suítes.
 
 ### 6.1 Como foi usada
 1. **Levantamento de cenários:** a IA recebeu o código das telas e sugeriu cenários organizados em quatro categorias: caminho feliz (positivo), entradas inválidas (negativo), situações de borda (listas vazias, busca sem resultado) e integração entre telas (Comércio → Roteiros).
@@ -1135,11 +1135,11 @@ O Jaboatão 360 reúne atrativos, comércios e planejamento de passeios em Jaboa
 #### Responsabilidades confirmadas pela equipe
 | Integrante | Responsabilidade principal |
 |---|---|
-| Emilly Figueiredo | Product Owner, requisitos e priorização do backlog |
-| Antony Pedro | SQA, arquitetura de testes, métricas e revisão das evidências |
-| Micael Marcos | DevOps, GitHub Actions e evidências da esteira |
-| Jemerson Luiz | Desenvolvimento full stack, API e persistência |
-| Caio Henrique | Automação unitária e BDD, integração, E2E e carga |
+| Jemerson Luiz | Product Owner, requisitos e priorização do backlog |
+| Emilly Figueiredo | Frontend e Documentation Lead |
+| Micael Marcos | DevOps, GitHub Actions, SQA e evidências da esteira |
+| Antony Pedro | Desenvolvimento full stack, API e persistência |
+| Caio Henrique | Automação unitária e BDD, integração, E2E, SQA e carga |
 
 #### Elicitação retrospectiva · 30/11/2026
 **Técnica 1 — benchmarking documental.** Comparamos como dois serviços apoiam a descoberta e a recuperação de locais. O portal municipal VIVER.JG apresenta um roteiro cultural com horários e destinos (N1). Na ajuda do Google Maps, listas pessoais guardam lugares favoritos ou que se pretende visitar (N2). Decisão de produto: oferecer filtros e paradas com horário, além de salvar roteiros e favoritos por conta. A observação compara funções publicadas e não mede satisfação. [VIVER.JG](https://viver.jaboatao.pe.gov.br/turismo/onde-ir/roteiros/historia-e-cultura) · [Google Maps](https://support.google.com/maps/answer/7280933?hl=pt-BR)
@@ -1252,8 +1252,8 @@ Carga controlada exclusivamente contra a API local. Quatro clientes enviaram 100
 
 O cenário em `tests/non-functional/sessao.k6.js` reproduz o contrato com quatro usuários virtuais e 100 iterações. O workflow instala Grafana k6 e reprova por falha HTTP, resposta incorreta, volume incompleto ou p95 ≥ 250 ms. A rodada local acima foi feita por Node.js. O resultado oficial do k6 será produzido ao publicar esta alteração.
 
-#### Uso de IA na qualidade
-Na seção 6 da documentação, a equipe registrou o uso do Claude para sugerir cenários, conferir fixtures e identificar risco de colisão entre identificadores. Nesta revisão, o ChatGPT/Codex apoiou a escrita dos limites de senha e horário, das cinco features, da jornada no navegador e da matriz de rastreabilidade. Os critérios foram confrontados com o código e os resultados foram medidos nos executores. Nomes e responsabilidades foram confirmados pela equipe. Entrevistas, respostas de usuários e notas da banca não foram fornecidas.
+#### Uso de IA no projeto
+Na preparação das suítes, a IA apoiou a implementação dos testes de interface, integração e ponta a ponta. A equipe revisou os dados de exemplo, os resultados esperados e os casos de borda, incluindo limites de senha e de horário. A seção 6 descreve a supervisão humana e o uso de IA também no frontend, no backend e no design.
 
 #### Publicação e demonstração
 O repositório é público. A execução #75 do commit de base 31b6067 passou no frontend e backend em 29/11/2026. A nova esteira precisa rodar no push ou PR desta entrega. Para a banca: mostrar a execução verde do SHA entregue e o artefato de cobertura; cadastrar um turista, salvar um roteiro, sair, entrar novamente e recuperar as paradas. Cada integrante explica suas decisões e um caso de falha da sua área.
@@ -1268,3 +1268,9 @@ O repositório é público. A execução #75 do commit de base 31b6067 passou no
 4. Com a interface compilada, em `backend/`, execute `npm run test:e2e`. O script inicia uma API própria em loopback, MySQL temporário e um navegador com perfil descartável. Procura Chrome ou Chromium no Linux e Edge no Windows. Pode-se indicar outro navegador com a variável `CHROME_BIN`. O teste usa cadastros fictícios e verifica persistência e rótulos no DOM.
 5. Em `backend/`, rode `npm run test:carga` para a medição nativa e, com o Grafana k6 instalado, `npm run test:k6` para a medição independente da CI. Cada execução cria e remove seu próprio esquema `j360_teste_...`; a API de ensaio aceita conexões apenas locais. O k6 verifica o corpo, status, quantidade de iterações e p95. Os tempos não são comparáveis sem máquina, escopo e carga equivalentes.
 6. Abra a execução de Actions do SHA entregue. Confira os dois jobs, o passo k6 e o artefato `cobertura-negocio`. Anexe ao acompanhamento o link dessa rodada. A única CI anteriormente comprovada é a da base #75; a entrega incremental deve receber sua própria execução verde. Para a banca, valide previamente MySQL e a chave da Abstract no ambiente da apresentação. Os marcos acadêmicos passados não foram reconstruídos com datas fictícias.
+
+## 22. Apresentação da página Mapa
+
+Em `/mapa`, a navegação entre **Explorar no mapa** e **Descobrir lugares e montar roteiro** usa duas opções de texto. A página retoma a foto panorâmica, a tipografia e o verde-maré da Home e da Sobre. Na exploração, a lista e os marcadores usam o mesmo ícone verde para cada tipo de local. A ficha do local reúne os horários e as opções de trajeto.
+
+A alteração está nos componentes e estilos do mapa em `frontend/src/pages/` e `frontend/src/mapa/`. A estrutura responsiva, as convenções da lista e o roteiro de conferência estão em [Mapa interativo](MAPA_INTERATIVO.md#exploração-em-lista-e-mapa).

@@ -1,7 +1,6 @@
 // Catálogo compartilhado: os horários originais do planejador são preservados.
 export const CENTRO = [-8.165, -34.985]
 export const CATEGORIAS = { todos:'Todos', praia:'Praias', comercio:'Comércio', gastronomia:'Gastronomia', cultura:'Cultura e história', natureza:'Parques', museu:'Museus', shopping:'Shoppings', artesanato:'Artesanato', bar:'Bares', aventura:'Aventura', hospedagem:'Hospedagem', outros:'Outros' }
-export const ICONES = { todos:'◉', praia:'🏖️', comercio:'🛍️', gastronomia:'🍴', cultura:'🏛️', natureza:'🌳', museu:'🏺', shopping:'🛒', artesanato:'🧶', bar:'🍹', aventura:'⛵', hospedagem:'🛏️', outros:'📍' }
 const normalizar = v => String(v ?? '').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase()
 export function temCoordenadas(l) {
   return Number.isFinite(l.lat) && Number.isFinite(l.lng) && Math.abs(l.lat)<=90 && Math.abs(l.lng)<=180
@@ -18,8 +17,8 @@ export function categoriasDoLocal(l) {
   if (tags.includes('artesanato')) cats.push('artesanato')
   if (/\bbar(es)?\b/.test(tags)) cats.push('bar')
   if (tags.includes('aventura')) cats.push('aventura')
-  if (tags.includes('hospedagem')) cats.push('hospedagem')
-  if (l.origem==='Comércio' || cats.some(c=>['gastronomia','shopping','artesanato','bar','hospedagem'].includes(c))) cats.push('comercio')
+  if (/\b(hospedagem|pousadas?|hotel|hoteis|hostels?)\b/.test(tags)) cats.push('hospedagem')
+  if (l.origem==='Comércio' || /\b(comercio|lojas?|compras)\b/.test(tags) || cats.some(c=>['gastronomia','shopping','artesanato','bar','hospedagem'].includes(c))) cats.push('comercio')
   return cats.length ? cats : ['outros']
 }
 export function montarCatalogo(roteiro, catalogo) {
