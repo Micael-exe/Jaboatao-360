@@ -34,6 +34,12 @@ const contaInicial = {
   avatar: 'espuma',
 }
 
+const atalhosConta = [
+  ['aparencia', 'Aparência'],
+  ['informacoes', 'Informações'],
+  ['seguranca', 'Segurança'],
+]
+
 const tiposConta = ['Turista', 'Empreendedor', 'Empresa']
 // Valores antigos (como "Morador") caem em Turista
 const tipoValido = (tipo) => (tiposConta.includes(tipo) ? tipo : 'Turista')
@@ -82,7 +88,7 @@ export default function Perfil() {
 
   const salvarConta = async (e) => {
     e.preventDefault()
-    setConta(formConta)
+    setConta(atual => ({ ...formConta, avatar: atual.avatar }))
     try { await aguardarGravacao() } catch { return }
     setSalvoConta(true)
     setTimeout(() => setSalvoConta(false), 2500)
@@ -165,6 +171,13 @@ export default function Perfil() {
                     >
                       {rotulo}
                     </button>
+                    {id === 'conta' && aba === 'conta' && (
+                      <ul className="perfil-subindice" aria-label="Atalhos da conta">
+                        {atalhosConta.map(([destino, nome]) => (
+                          <li key={destino}><a href={'#perfil-' + destino}>{nome}</a></li>
+                        ))}
+                      </ul>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -180,109 +193,121 @@ export default function Perfil() {
               {aba === 'conta' && (
                 <section aria-labelledby="perfil-conta-titulo">
                   <h2 id="perfil-conta-titulo" className="sobre-h2">Dados da conta</h2>
-                  <FotoPerfil foto={foto} />
-                  <form onSubmit={salvarConta} className="perfil-form">
-                    <fieldset className="perfil-tons">
-                      <legend>Cor do avatar</legend>
-                      <div className="perfil-tons-lista">
-                        {tonsAvatar.map((t) => (
-                          <button
-                            type="button"
-                            key={t.id}
-                            aria-label={`Cor do avatar: ${t.rotulo}`}
-                            aria-pressed={tomValido(formConta.avatar) === t.id}
-                            onClick={() => setFormConta({ ...formConta, avatar: t.id })}
-                            className={`perfil-tom perfil-tom--${t.id}`}
-                          />
-                        ))}
-                      </div>
-                    </fieldset>
-
-                    <div className="perfil-campos">
-                      <div className="perfil-campo">
-                        <label htmlFor="perfil-nome">Nome</label>
-                        <input
-                          id="perfil-nome"
-                          className="input"
-                          value={formConta.nome}
-                          onChange={(e) => setFormConta({ ...formConta, nome: e.target.value })}
-                          required
-                        />
-                      </div>
-                      <div className="perfil-campo">
-                        <label htmlFor="perfil-email">E-mail</label>
-                        <input
-                          id="perfil-email"
-                          type="email"
-                          className="input"
-                          value={formConta.email}
-                          onChange={(e) => setFormConta({ ...formConta, email: e.target.value })}
-                          required
-                        />
-                      </div>
-                      <div className="perfil-campo">
-                        <label htmlFor="perfil-cidade">Cidade</label>
-                        <input
-                          id="perfil-cidade"
-                          className="input"
-                          value={formConta.cidade}
-                          onChange={(e) => setFormConta({ ...formConta, cidade: e.target.value })}
-                        />
-                      </div>
-                      <div className="perfil-campo">
-                        <label htmlFor="perfil-tipo">Perfil</label>
-                        <select
-                          id="perfil-tipo"
-                          className="input"
-                          value={tipoValido(formConta.tipoUsuario)}
-                          onChange={(e) => setFormConta({ ...formConta, tipoUsuario: e.target.value })}
-                        >
-                          {tiposConta.map((t) => (
-                            <option key={t}>{t}</option>
+                  <section className="perfil-secao-conta" aria-labelledby="perfil-aparencia">
+                    <h3 tabIndex={-1} id="perfil-aparencia">Aparência</h3>
+                    <div className="perfil-aparencia-grade">
+                      <FotoPerfil foto={foto} />
+                      <fieldset className="perfil-tons">
+                        <legend>Cor do avatar</legend>
+                        <div className="perfil-tons-lista">
+                          {tonsAvatar.map((t) => (
+                            <button
+                              type="button"
+                              key={t.id}
+                              aria-label={`Cor do avatar: ${t.rotulo}`}
+                              aria-pressed={tomValido(conta.avatar) === t.id}
+                              onClick={() => setConta(atual => ({ ...atual, avatar: t.id }))}
+                              className={`perfil-tom perfil-tom--${t.id}`}
+                            />
                           ))}
-                        </select>
-                      </div>
-                      {tipoValido(formConta.tipoUsuario) !== 'Turista' && (
+                        </div>
+                      </fieldset>
+                    </div>
+                  </section>
+
+                  <section className="perfil-secao-conta" aria-labelledby="perfil-informacoes">
+                    <h3 tabIndex={-1} id="perfil-informacoes">Informações</h3>
+                    <form onSubmit={salvarConta} className="perfil-form">
+                      <div className="perfil-campos">
                         <div className="perfil-campo">
-                          <label htmlFor="perfil-negocio">
-                            {tipoValido(formConta.tipoUsuario) === 'Empresa' ? 'Nome da empresa' : 'Nome do negócio'}
-                          </label>
+                          <label htmlFor="perfil-nome">Nome</label>
                           <input
-                            id="perfil-negocio"
+                            id="perfil-nome"
                             className="input"
-                            value={formConta.negocio ?? ''}
-                            onChange={(e) => setFormConta({ ...formConta, negocio: e.target.value })}
+                            value={formConta.nome}
+                            onChange={(e) => setFormConta({ ...formConta, nome: e.target.value })}
+                            required
                           />
                         </div>
-                      )}
-                      {tipoValido(formConta.tipoUsuario) !== 'Turista' && <>
-                        <div className="perfil-campo"><label htmlFor="perfil-ramo">Ramo de atuação</label>
-                          <select id="perfil-ramo" className="input" required value={formConta.ramo ?? ''} onChange={e => setFormConta({ ...formConta, ramo: e.target.value })}>
-                            <option value="">Selecione</option>{ramos.map(r => <option key={r}>{r}</option>)}
-                          </select></div>
-                        <div className="perfil-campo"><label htmlFor="perfil-bairro">Bairro</label>
-                          <input id="perfil-bairro" className="input" value={formConta.bairro ?? ''} onChange={e => setFormConta({ ...formConta, bairro: e.target.value })} /></div>
-                        {formConta.tipoUsuario === 'Empresa' && <div className="perfil-campo"><label htmlFor="perfil-cnpj">CNPJ</label>
-                          <input id="perfil-cnpj" className="input" required value={formConta.cnpj ?? ''} onChange={e => setFormConta({ ...formConta, cnpj: e.target.value })} /></div>}
-                      </>}
-                    </div>
+                        <div className="perfil-campo">
+                          <label htmlFor="perfil-email">E-mail</label>
+                          <input
+                            id="perfil-email"
+                            type="email"
+                            className="input"
+                            value={formConta.email}
+                            onChange={(e) => setFormConta({ ...formConta, email: e.target.value })}
+                            required
+                          />
+                        </div>
+                        <div className="perfil-campo">
+                          <label htmlFor="perfil-cidade">Cidade</label>
+                          <input
+                            id="perfil-cidade"
+                            className="input"
+                            value={formConta.cidade}
+                            onChange={(e) => setFormConta({ ...formConta, cidade: e.target.value })}
+                          />
+                        </div>
+                        <div className="perfil-campo">
+                          <label htmlFor="perfil-tipo">Perfil</label>
+                          <select
+                            id="perfil-tipo"
+                            className="input"
+                            value={tipoValido(formConta.tipoUsuario)}
+                            onChange={(e) => setFormConta({ ...formConta, tipoUsuario: e.target.value })}
+                          >
+                            {tiposConta.map((t) => (
+                              <option key={t}>{t}</option>
+                            ))}
+                          </select>
+                        </div>
+                        {tipoValido(formConta.tipoUsuario) !== 'Turista' && (
+                          <div className="perfil-campo">
+                            <label htmlFor="perfil-negocio">
+                              {tipoValido(formConta.tipoUsuario) === 'Empresa' ? 'Nome da empresa' : 'Nome do negócio'}
+                            </label>
+                            <input
+                              id="perfil-negocio"
+                              className="input"
+                              value={formConta.negocio ?? ''}
+                              onChange={(e) => setFormConta({ ...formConta, negocio: e.target.value })}
+                            />
+                          </div>
+                        )}
+                        {tipoValido(formConta.tipoUsuario) !== 'Turista' && <>
+                          <div className="perfil-campo"><label htmlFor="perfil-ramo">Ramo de atuação</label>
+                            <select id="perfil-ramo" className="input" required value={formConta.ramo ?? ''} onChange={e => setFormConta({ ...formConta, ramo: e.target.value })}>
+                              <option value="">Selecione</option>{ramos.map(r => <option key={r}>{r}</option>)}
+                            </select></div>
+                          <div className="perfil-campo"><label htmlFor="perfil-bairro">Bairro</label>
+                            <input id="perfil-bairro" className="input" value={formConta.bairro ?? ''} onChange={e => setFormConta({ ...formConta, bairro: e.target.value })} /></div>
+                          {formConta.tipoUsuario === 'Empresa' && <div className="perfil-campo"><label htmlFor="perfil-cnpj">CNPJ</label>
+                            <input id="perfil-cnpj" className="input" required value={formConta.cnpj ?? ''} onChange={e => setFormConta({ ...formConta, cnpj: e.target.value })} /></div>}
+                        </>}
+                      </div>
 
-                    <div className="perfil-acoes">
-                      <button type="submit" className="home-btn home-btn--verde">
-                        Salvar alterações
-                      </button>
-                      <button type="button" className="perfil-remover" onClick={async () => {
-                        try { await sair(); navigate('/login', { replace: true }) }
-                        catch (erro) { informar(erro.message) }
-                      }}>
-                        Sair da conta
-                      </button>
-                      {salvoConta && (
-                        <span className="perfil-status" role="status">Dados atualizados.</span>
-                      )}
-                    </div>
-                  </form>
-                  <SenhaPerfil />
+                      <div className="perfil-acoes">
+                        <button type="submit" className="home-btn home-btn--verde">
+                          Salvar alterações
+                        </button>
+                        <button type="button" className="perfil-remover" onClick={async () => {
+                          try { await sair(); navigate('/login', { replace: true }) }
+                          catch (erro) { informar(erro.message) }
+                        }}>
+                          Sair da conta
+                        </button>
+                        {salvoConta && (
+                          <span className="perfil-status" role="status">Dados atualizados.</span>
+                        )}
+                      </div>
+                    </form>
+                  </section>
+
+                  <section className="perfil-secao-conta" aria-labelledby="perfil-seguranca">
+                    <h3 tabIndex={-1} id="perfil-seguranca">Segurança</h3>
+                    <SenhaPerfil />
+                  </section>
                 </section>
               )}
 

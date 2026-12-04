@@ -98,7 +98,7 @@ O catálogo padrão contém dados demonstrativos: fotos, coordenadas, descriçõ
 | **Planejamento de roteiros** | Criação personalizada por interesses ou seleção de roteiros sugeridos e salvos. O planejador considera deslocamentos, horários de abertura e duração das visitas. A tela Roteiros permite editar, duplicar e excluir roteiros salvos. |
 | **Comércio local** | Vitrine de estabelecimentos e experiências com busca, filtros por tipo e categoria, favoritos e atalho para adicionar ao roteiro. |
 | **Perfil do usuário** | Gestão de conta, preferências (interesses, ritmo, orçamento, notificações) e histórico de visitas, com resumo de atividades. No padrão visual da home e da Sobre: topo escuro com o avatar (foto da conta ou iniciais em uma cor da paleta) dentro da escala de graus, indicadores no topo e índice lateral entre Conta, Preferências e Histórico. Para empreendedores e empresas, a conta inclui o nome do negócio. |
-| **Login e cadastro** | Entrada (`/login`) e criação de conta (`/cadastro`) separadas por categoria: Turista, Empreendedor e Empresa. Cada categoria tem seu texto, seus campos e suas validações (por exemplo, CNPJ válido para empresa). A senha precisa ter 6 caracteres ou mais, com uma letra maiúscula, um número e um caractere especial. No cadastro, o servidor verifica a entregabilidade do endereço antes de criar a sessão. O servidor guarda um hash da senha com salt individual. Em Perfil → Dados da conta, **Sair da conta** encerra a sessão. |
+| **Login e cadastro** | Entrada (`/login`) e criação de conta (`/cadastro`) separadas por categoria: Turista, Empreendedor e Empresa. Cada categoria tem seu texto, seus campos e suas validações (por exemplo, CNPJ válido para empresa). A senha precisa ter 6 caracteres ou mais, com uma letra maiúscula, um número e um caractere especial. No cadastro, o servidor verifica a entregabilidade do endereço antes de criar a sessão. O servidor guarda um hash da senha com salt individual. Em Perfil → Conta → Informações, **Sair da conta** encerra a sessão. |
 | **Acesso restrito** | Mapa, Roteiros, Comércio e Perfil só aparecem no menu e no rodapé depois do login ou cadastro. Acessar essas telas pela URL, sem sessão, leva para `/login`. |
 | **Favoritos** | Marcação de estabelecimentos favoritos (roteiros salvos já ficam registrados na tela de roteiros). |
 | **Página inicial** | Hero com foto de fundo e degradê, indicadores calculados dos dados, atalhos para as telas, atrativos com foto em destaque e lista, comércio local, chamada final e rodapé com a logo do projeto. |
@@ -106,14 +106,15 @@ O catálogo padrão contém dados demonstrativos: fotos, coordenadas, descriçõ
 
 ### Mapa e planejamento de passeios
 
-Na rota `/mapa`, disponível após autenticação, o menu apresenta dois modos:
+Mapa e Roteiros ficam disponíveis após o login.
 
-**Explorar no mapa** — modo inicial. O mapa exibe todos os locais com coordenadas, permite busca por nome e filtros como praias, comércio, gastronomia, cultura e história, parques, museus, shoppings, artesanato, bares, aventura e hospedagem (conforme as categorias disponíveis). A lista lateral também inclui locais sem coordenadas, sem inventar marcadores. Ao selecionar um local, são exibidas as informações disponíveis, como foto, descrição, bairro, faixa de preço, horário semanal e duração sugerida da visita. O estado de abertura considera o fuso de Recife; horários não informados permanecem a confirmar. A distância em linha reta ao ponto de partida é informativa e não exclui locais. Para traçar uma rota, escolha uma partida pelo GPS ou manualmente; o OSRM fornece a geometria, a distância e o tempo estimado de carro, sem trânsito em tempo real.
+Em **Mapa** (`/mapa`), a exploração abre diretamente. O mapa exibe todos os locais com coordenadas, permite busca por nome e filtros como praias, comércio, gastronomia, cultura e história, parques, museus, shoppings, artesanato, bares, aventura e hospedagem (conforme as categorias disponíveis). A lista lateral também inclui locais sem coordenadas, sem inventar marcadores. Ao selecionar um local, são exibidas as informações disponíveis, como foto, descrição, bairro, faixa de preço, horário semanal e duração sugerida da visita. O estado de abertura considera o fuso de Recife; horários não informados permanecem a confirmar. A distância em linha reta ao ponto de partida é informativa e não exclui locais. Para traçar uma rota, escolha uma partida pelo GPS ou manualmente; o OSRM fornece a geometria, a distância e o tempo estimado de carro, sem trânsito em tempo real.
 
-**Descobrir lugares e montar roteiro** — abre um menu com duas opções:
+Em **Roteiros** (`/roteiros`), escolha como começar:
 
-- **Criar roteiro:** selecionar interesses, aceitar ou pular lugares nos cartões animados, escolher a partida e gerar o passeio. O planejador considera horários de funcionamento, duração da visita e deslocamentos.
-- **Selecionar roteiro:** escolher uma sugestão temática (Um dia na orla, História e cultura, Sabores e artesanato) ou reutilizar os locais de um roteiro salvo. O trajeto é recalculado para a partida e os horários atuais. A seleção exige que os locais estejam disponíveis no catálogo atual do planejador.
+- **Descobrir lugares e montar roteiro** abre o filtro de interesses. Arraste cada foto para a esquerda para pular ou para a direita para visitar. A dica desaparece na primeira decisão por gesto, botão ou seta do teclado. Escolha a partida para calcular o percurso.
+- **Montar manualmente** abre o catálogo e o editor de paradas, horários e data. O atalho **Ver roteiro** do Comércio abre diretamente o rascunho em andamento.
+- **Ver roteiros prontos** permite selecionar um passeio temático ou reutilizar os locais de um roteiro salvo. O percurso é recalculado para a partida e os horários atuais.
 
 O roteiro gerado pode ser salvo em **Meus roteiros** na conta. Os mapas de fundo e o cálculo de rotas precisam de acesso à internet; a geolocalização depende da autorização do usuário. Ao solicitar uma rota, as coordenadas de partida e destino são enviadas ao serviço OSRM. No modo demonstrativo, os horários, imagens e coordenadas são exemplos, não confirmação de funcionamento nem indicação de localização real.
 
@@ -309,8 +310,8 @@ Recomendações: WebP, 1600 px de largura para o `hero` e 1000 px para os cards,
 | Rota | Tela | Descrição |
 |---|---|---|
 | `/` | Início | Apresentação do projeto e acesso rápido |
-| `/mapa` | Mapa | Exploração livre 2D, detalhes, rotas e planejamento personalizado ou por sugestões. Exige login |
-| `/roteiros` | Roteiros | Criação e gestão de roteiros. Exige login |
+| `/mapa` | Mapa | Exploração livre 2D, filtros, detalhes e rota até um local. Exige login |
+| `/roteiros` | Roteiros | Descoberta por fotos, editor manual, sugestões e roteiros salvos. Exige login |
 | `/comercio` | Comércio local | Vitrine de estabelecimentos e experiências. Exige login |
 | `/perfil` | Perfil | Conta, preferências e histórico de visitas. Exige login |
 | `/login` | Entrar | Login por categoria (Turista, Empreendedor e Empresa). Aceita `?categoria=` |
@@ -323,7 +324,7 @@ Recomendações: WebP, 1600 px de largura para o `hero` e 1000 px para os cards,
 
 **Atualização para quem já usa o projeto.** Com o MySQL em execução, extraia os arquivos na raiz e rode `npm run migrate` em `backend/` antes de reiniciar a API com `npm start`. Em outro terminal, rode `npm run dev` em `frontend/`. A migração `003_fotos_perfil.sql` atende bancos novos e existentes. Instruções e consulta de conferência na [seção 23 da documentação](docs/DOCUMENTACAO.md#23-foto-de-perfil-senha-e-aparência).
 
-Em **Perfil → Conta**, selecione uma imagem para salvá-la ou abra **Segurança da conta** para trocar a senha. O botão de lua ou sol na barra superior alterna o tema em todas as páginas. A preferência de aparência fica neste navegador.
+Em **Perfil → Conta**, o índice abre atalhos para **Aparência** (foto e cor do avatar), **Informações** (dados e saída da conta) e **Segurança** (senha). Cada atalho leva à seção na mesma página. O botão de lua ou sol na barra superior alterna o tema em todas as páginas. A preferência de aparência fica neste navegador.
 
 | O que a pessoa faz | O que fica salvo na conta |
 |---|---|
@@ -333,7 +334,7 @@ Em **Perfil → Conta**, selecione uma imagem para salvá-la ou abra **Seguranç
 | Ajusta preferências | Interesses, ritmo, orçamento e opções de notificações |
 | Marca um comércio ou registra uma visita | Favoritos, atrativo visitado, data e anotação |
 | Planeja um passeio | Rascunho, roteiros salvos, data, ordem e horário de cada parada |
-| Salva o resultado do mapa | Roteiro disponível em **Meus roteiros**, inclusive com nomes dos locais de catálogos externos |
+| Salva o passeio calculado em Roteiros | Roteiro disponível em **Meus roteiros**, inclusive com nomes dos locais de catálogos externos |
 
 Quem usava o MVP demonstrativo pode optar por importar os dados no cadastro com o mesmo e-mail, no navegador original. Uma conta já criada no MySQL recebe os novos campos por migração. A seção 20 de [DOCUMENTACAO.md](docs/DOCUMENTACAO.md) descreve os dois fluxos.
 
@@ -535,7 +536,7 @@ O projeto busca contribuir para:
 | Documento | Conteúdo |
 |---|---|
 | [`docs/DOCUMENTACAO.md`](docs/DOCUMENTACAO.md) | Telas, arquivos, testes, uso de IA, pipeline, redesign visual, redesign da home (v1.2), da Sobre (v1.3) e do Perfil (v1.4) e evolução de cadastro, sessão, modelo de dados e migrações até a v1.9 |
-| [Mapa interativo](docs/MAPA_INTERATIVO.md) | Documentação do fluxo original de escolha por fotos e sugestão de roteiro; as melhorias atuais de exploração e seleção estão descritas neste README. |
+| [Mapa interativo](docs/MAPA_INTERATIVO.md) | Exploração 2D, seleção por fotos em Roteiros, partida, cálculo do percurso e testes. |
 
 ---
 

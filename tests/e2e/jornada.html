@@ -52,6 +52,19 @@ try {
   const temaEscolhido = temaAntes === 'escuro' ? 'claro' : 'escuro'
   await esperar(() => doc().documentElement.dataset.tema === temaEscolhido, 'mudança de tema')
 
+  const linkSeguranca = doc().querySelector('a[href="#perfil-seguranca"]')
+  linkSeguranca.click()
+  await esperar(() => frame.contentWindow.location.hash === '#perfil-seguranca' &&
+    doc().querySelector('.nav--rolou.nav--clara'), 'atalho de segurança e rolagem da barra')
+  for (const tema of ['escuro', 'claro', temaEscolhido]) {
+    if (doc().documentElement.dataset.tema !== tema) doc().querySelector('.nav-tema').click()
+    await esperar(() => {
+      const cor = frame.contentWindow.getComputedStyle(doc().querySelector('.nav')).backgroundColor
+      const canal = Number(cor.match(/^rgba?\((\d+)/)?.[1])
+      return tema === 'escuro' ? canal < 45 : canal > 220
+    }, 'cor da barra após rolar no tema ' + tema)
+  }
+
   const canvas = doc().createElement('canvas')
   canvas.width = 120; canvas.height = 80
   const desenho = canvas.getContext('2d')
@@ -73,6 +86,8 @@ try {
   await esperar(() => doc().body.textContent.includes('Senha alterada.'), 'confirmação da troca de senha')
   etapas.push('foto e senha alteradas')
   frame.src = '/roteiros'
+  await pagina('/roteiros', '.route-manual')
+  doc().querySelector('.route-manual').click()
   await preencher('input[placeholder="Nome do roteiro"]', nome)
   await clicar('+ Adicionar')
   await clicar('Salvar roteiro')

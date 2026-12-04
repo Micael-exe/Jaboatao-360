@@ -57,7 +57,7 @@ describe('Tela de Comércio local', () => {
     await user.click(screen.getAllByRole('button', { name: '+ Adicionar ao roteiro' })[0])
 
     expect(screen.getByRole('button', { name: '✓ Adicionado!' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Ver roteiro/ })).toHaveAttribute('href', '/roteiros')
+    expect(screen.getByRole('link', { name: /Ver roteiro/ })).toHaveAttribute('href', '/roteiros?modo=manual')
     expect(snapshot().dados.rascunho.paradas).toHaveLength(1)
   })
 })

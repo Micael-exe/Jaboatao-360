@@ -51,7 +51,10 @@ html[data-tema=escuro] {
 [data-tema=escuro] .perfil-tom--espuma { background: #cbe7df; }
 [data-tema=escuro] .notice { border-color: #695b39; }
 
-[data-tema=escuro] .nav--home.nav--rolou { background: rgb(15 33 29 / .95); }
+html[data-tema=escuro] {
+  --nav-rolada-clara: rgb(16 31 29 / .94);
+  --nav-rolada-escura: rgb(12 41 36 / .92);
+}
 [data-tema=escuro] .nav--home :is(.nav-link, .nav-tema, .nav-toggle) { color: #edf7f1; }
 [data-tema=escuro] .nav-toggle { background: transparent; }
 [data-tema=escuro] .nav--home .nav-logo--branca { opacity: 1; }
@@ -75,7 +78,7 @@ html[data-tema=escuro] {
 [data-tema=escuro] :is(.exp-map .exp-marker-selected, .exp-cats button[aria-pressed=true], .exp-locate, .exp-route-primary) {
   background: var(--acao); color: white;
 }
-[data-tema=escuro] :is(.exp-mode button[aria-pressed=true], .map-link, .map-semana summary) { color: var(--color-green-700); }
+[data-tema=escuro] :is(.map-link, .map-semana summary) { color: var(--color-green-700); }
 [data-tema=escuro] :is(.map-ajuda, .map-demo, .map-intro, .map-acoes small, .map-categoria label span, .map-semfoto) { color: var(--color-gray-600); }
 [data-tema=escuro] :is(.map-pri, .map-sec):disabled { background: var(--espuma-noturna); color: var(--color-gray-500); }
 [data-tema=escuro] :is(.map-sec:not(:disabled), .map-centro):hover { background: var(--espuma-noturna); }

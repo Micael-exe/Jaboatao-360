@@ -33,12 +33,12 @@
 
 /* Depois de rolar: fundo translúcido no tom da seção por baixo */
 .nav--home.nav--escura.nav--rolou {
-  background: rgb(12 59 56 / 0.78);
+  background: var(--nav-rolada-escura, rgb(12 59 56 / 0.78));
   backdrop-filter: blur(14px) saturate(1.2);
   border-bottom-color: rgb(255 255 255 / 0.14);
 }
 .nav--home.nav--clara.nav--rolou {
-  background: rgb(246 249 248 / 0.82);
+  background: var(--nav-rolada-clara, rgb(246 249 248 / 0.82));
   backdrop-filter: blur(14px);
   border-bottom-color: var(--color-gray-200, #dce6e3);
 }

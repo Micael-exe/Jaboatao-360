@@ -1,7 +1,7 @@
 import { simularConta } from '../test/conta'
 import { snapshot } from '../data/banco'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import Perfil from './Perfil'
@@ -35,11 +35,12 @@ describe('Tela de Perfil', () => {
     expect(snapshot().dados.conta.nome).toBe('Maria')
   })
 
-  it('troca a cor do avatar ao salvar', async () => {
+  it('salva a cor em Aparência sem enviar as alterações de Informações', async () => {
     const user = userEvent.setup()
     renderPerfil()
+    await user.type(screen.getByLabelText('Cidade'), ' pendente')
     await user.click(screen.getByRole('button', { name: 'Cor do avatar: Sol' }))
-    await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    expect(snapshot().dados.conta.cidade).toBe('Recife')
     expect(snapshot().dados.conta.avatar).toBe('sol')
   })
 
@@ -58,6 +59,26 @@ describe('Tela de Perfil', () => {
     fireEvent.change(screen.getByLabelText('Confirmar nova senha'), { target: { value: 'Outra3!' } })
     fireEvent.click(screen.getByRole('button', { name: 'Alterar senha' }))
     expect(await screen.findByText('A confirmação precisa ser igual à nova senha.')).toBeInTheDocument()
+  })
+
+  it('exibe os três atalhos locais somente em Conta, cada um com os controles correspondentes', async () => {
+    const user = userEvent.setup()
+    renderPerfil()
+    const indice = screen.getByRole('navigation', { name: 'Seções do perfil' })
+    for (const [nome, id, campo] of [
+      ['Aparência', 'perfil-aparencia', 'Foto de perfil'],
+      ['Informações', 'perfil-informacoes', 'Nome'],
+      ['Segurança', 'perfil-seguranca', 'Senha atual'],
+    ]) {
+      const link = within(indice).getByRole('link', { name: nome })
+      expect(link).toHaveAttribute('href', '#' + id)
+      expect(document.getElementById(id)).toHaveTextContent(nome)
+      expect(within(screen.getByRole('region', { name: nome })).getByLabelText(campo)).toBeVisible()
+    }
+    await user.click(within(indice).getByRole('button', { name: 'Preferências' }))
+    expect(within(indice).queryByRole('link')).not.toBeInTheDocument()
+    await user.click(within(indice).getByRole('button', { name: 'Conta' }))
+    expect(within(indice).getAllByRole('link')).toHaveLength(3)
   })
 
   it('salva interesses automaticamente', async () => {
