@@ -97,7 +97,7 @@ O catálogo padrão contém dados demonstrativos: fotos, coordenadas, descriçõ
 | **Descoberta por cartões (swipe)** | Seleção de lugares com gestos, botões ou setas do teclado, animações de aprovação e descarte, barra de progresso e suporte à preferência por movimento reduzido. |
 | **Planejamento de roteiros** | Criação personalizada por interesses ou seleção de roteiros sugeridos e salvos. O planejador considera deslocamentos, horários de abertura e duração das visitas. A tela Roteiros permite editar, duplicar e excluir roteiros salvos. |
 | **Comércio local** | Vitrine de estabelecimentos e experiências com busca, filtros por tipo e categoria, favoritos e atalho para adicionar ao roteiro. |
-| **Perfil do usuário** | Gestão de conta, preferências (interesses, ritmo, orçamento, notificações) e histórico de visitas, com resumo de atividades. No padrão visual da home e da Sobre: topo escuro com o avatar (iniciais em uma cor da paleta) dentro da escala de graus, indicadores no topo e índice lateral entre Conta, Preferências e Histórico. Para empreendedores e empresas, a conta inclui o nome do negócio. |
+| **Perfil do usuário** | Gestão de conta, preferências (interesses, ritmo, orçamento, notificações) e histórico de visitas, com resumo de atividades. No padrão visual da home e da Sobre: topo escuro com o avatar (foto da conta ou iniciais em uma cor da paleta) dentro da escala de graus, indicadores no topo e índice lateral entre Conta, Preferências e Histórico. Para empreendedores e empresas, a conta inclui o nome do negócio. |
 | **Login e cadastro** | Entrada (`/login`) e criação de conta (`/cadastro`) separadas por categoria: Turista, Empreendedor e Empresa. Cada categoria tem seu texto, seus campos e suas validações (por exemplo, CNPJ válido para empresa). A senha precisa ter 6 caracteres ou mais, com uma letra maiúscula, um número e um caractere especial. No cadastro, o servidor verifica a entregabilidade do endereço antes de criar a sessão. O servidor guarda um hash da senha com salt individual. Em Perfil → Dados da conta, **Sair da conta** encerra a sessão. |
 | **Acesso restrito** | Mapa, Roteiros, Comércio e Perfil só aparecem no menu e no rodapé depois do login ou cadastro. Acessar essas telas pela URL, sem sessão, leva para `/login`. |
 | **Favoritos** | Marcação de estabelecimentos favoritos (roteiros salvos já ficam registrados na tela de roteiros). |
@@ -321,9 +321,15 @@ Recomendações: WebP, 1600 px de largura para o `hero` e 1000 px para os cards,
 
 ## Persistência de dados
 
+**Atualização para quem já usa o projeto.** Com o MySQL em execução, extraia os arquivos na raiz e rode `npm run migrate` em `backend/` antes de reiniciar a API com `npm start`. Em outro terminal, rode `npm run dev` em `frontend/`. A migração `003_fotos_perfil.sql` atende bancos novos e existentes. Instruções e consulta de conferência na [seção 23 da documentação](docs/DOCUMENTACAO.md#23-foto-de-perfil-senha-e-aparência).
+
+Em **Perfil → Conta**, selecione uma imagem para salvá-la ou abra **Segurança da conta** para trocar a senha. O botão de lua ou sol na barra superior alterna o tema em todas as páginas. A preferência de aparência fica neste navegador.
+
 | O que a pessoa faz | O que fica salvo na conta |
 |---|---|
 | Cadastra ou edita o perfil | Nome, e-mail, cidade, categoria, avatar e dados do negócio conforme a categoria |
+| Escolhe uma foto no perfil | Imagem JPEG vinculada à conta no MySQL. Remover a foto restaura as iniciais. |
+| Altera a senha no perfil | Novo hash da senha, após conferir a senha atual. |
 | Ajusta preferências | Interesses, ritmo, orçamento e opções de notificações |
 | Marca um comércio ou registra uma visita | Favoritos, atrativo visitado, data e anotação |
 | Planeja um passeio | Rascunho, roteiros salvos, data, ordem e horário de cada parada |

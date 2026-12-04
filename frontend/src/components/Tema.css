@@ -1,0 +1,85 @@
+.nav-marca { margin-inline-end: auto; }
+.nav-tema {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid currentColor; border-radius: 50%; cursor: pointer;
+  color: #125e54; background: transparent;
+}
+.nav--escura .nav-tema { color: white; background: rgb(12 59 56 / .42); }
+.nav-tema:hover { box-shadow: inset 0 0 0 1px currentColor; }
+@media (max-width: 820px) {
+  .nav-container { column-gap: .55rem; }
+  .nav-container .nav-menu { column-gap: .8rem; }
+}
+
+html[data-tema=escuro] {
+  color-scheme: dark;
+  --noite: #101f1d;
+  --painel: #192d29;
+  --espuma-noturna: #213a34;
+  --acao: #206a5e;
+  --color-green-50: #213a34;
+  --color-green-200: #3c5e54;
+  --color-green-600: #80d4bb;
+  --color-green-700: #9ae1cb;
+  --color-gray-50: #213a34;
+  --color-gray-100: #263e38;
+  --color-gray-200: #38524b;
+  --color-gray-300: #587269;
+  --color-gray-400: #a8bfb6;
+  --color-gray-500: #b0c6bd;
+  --color-gray-600: #c7d8d0;
+  --color-gray-700: #d9e7df;
+  --color-gray-800: #eef5ef;
+  --color-yellow-50: #3a3221;
+  --color-yellow-800: #f3d58c;
+  --color-red-600: #ffa89b;
+  background: var(--noite);
+}
+
+/* As superfícies e os textos têm papéis distintos das cores sobre fotografias. */
+[data-tema=escuro] body { background: var(--noite); color: var(--color-gray-800); }
+[data-tema=escuro] .home {
+  --h-fundo: var(--noite); --h-espuma: var(--espuma-noturna); --h-g200: #cbe7df;
+}
+[data-tema=escuro] :is(.home-section--branca, .foot, .card, .panel, .input, .chip:not(.chip-on)) {
+  background: var(--painel);
+}
+[data-tema=escuro] .foot-logo { background: #e6f3ef; padding: .35rem .65rem; border-radius: .4rem; }
+[data-tema=escuro] :is(.home-cta, .home-btn--verde, .btn, .chip-on) { background: var(--acao); color: white; }
+[data-tema=escuro] :is(.home-btn--verde, .btn, .chip-on):hover { background: #24594e; }
+[data-tema=escuro] .perfil-tom--vivo { background: #178273; }
+[data-tema=escuro] .perfil-tom--espuma { background: #cbe7df; }
+[data-tema=escuro] .notice { border-color: #695b39; }
+
+[data-tema=escuro] .nav--home.nav--rolou { background: rgb(15 33 29 / .95); }
+[data-tema=escuro] .nav--home :is(.nav-link, .nav-tema, .nav-toggle) { color: #edf7f1; }
+[data-tema=escuro] .nav-toggle { background: transparent; }
+[data-tema=escuro] .nav--home .nav-logo--branca { opacity: 1; }
+[data-tema=escuro] .nav--home .nav-logo--colorida { opacity: 0; }
+@media (max-width: 767.98px) {
+  [data-tema=escuro] .nav--home .nav-menu { background: var(--painel); }
+}
+@media (max-width: 1023.98px) {
+  [data-tema=escuro] :is(.perfil-indice button, .sobre-indice a)[aria-current] { background: var(--acao); color: white; }
+}
+
+/* Cartografia: o filtro atua apenas nos mosaicos, preservando fotos e marcadores. */
+[data-tema=escuro] .leaflet-tile-pane { filter: invert(1) hue-rotate(165deg) brightness(.85) saturate(.55); }
+[data-tema=escuro] :is(.exp-map, .map-folha, .map-semfoto,  .map-swipe-stack),
+[data-tema=escuro] .map-swipe-stack::after { background: var(--espuma-noturna); }
+[data-tema=escuro] :is(.exp-search input, .exp-cats button, .exp-close, .exp-center, .exp-route-secondary,
+  .map-centro, .map-sec, .leaflet-control-zoom a, .leaflet-popup-content-wrapper, .leaflet-popup-tip) {
+  background: var(--painel); color: var(--color-gray-800);
+}
+[data-tema=escuro] .exp-map .exp-marker { background: var(--painel); color: var(--color-green-700); }
+[data-tema=escuro] :is(.exp-map .exp-marker-selected, .exp-cats button[aria-pressed=true], .exp-locate, .exp-route-primary) {
+  background: var(--acao); color: white;
+}
+[data-tema=escuro] :is(.exp-mode button[aria-pressed=true], .map-link, .map-semana summary) { color: var(--color-green-700); }
+[data-tema=escuro] :is(.map-ajuda, .map-demo, .map-intro, .map-acoes small, .map-categoria label span, .map-semfoto) { color: var(--color-gray-600); }
+[data-tema=escuro] :is(.map-pri, .map-sec):disabled { background: var(--espuma-noturna); color: var(--color-gray-500); }
+[data-tema=escuro] :is(.map-sec:not(:disabled), .map-centro):hover { background: var(--espuma-noturna); }
+[data-tema=escuro] :is(.map-fora, .exp-notice) { background: var(--color-yellow-50); }
+[data-tema=escuro] .exp-status { color: var(--color-yellow-800); }
+[data-tema=escuro] .exp-status.aberto { color: var(--color-green-700); }
+[data-tema=escuro] :is(.exp-status.fechado, .map-erro) { color: var(--color-red-600); }

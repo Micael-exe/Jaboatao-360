@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import Navbar from './Navbar'
 
@@ -36,6 +36,18 @@ describe('Navbar', () => {
     renderNavbar()
     expect(screen.queryByRole('link', { name: 'Entrar' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Perfil' })).toBeInTheDocument()
+  })
+
+  it('alterna o tema e recupera a preferência ao montar a barra novamente', () => {
+    localStorage.setItem('j360_tema', 'claro')
+    const tela = renderNavbar()
+    fireEvent.click(screen.getByRole('button', { name: 'Ativar modo escuro' }))
+    expect(document.documentElement.dataset.tema).toBe('escuro')
+    tela.unmount()
+    renderNavbar('/sobre')
+    fireEvent.click(screen.getByRole('button', { name: 'Ativar modo claro' }))
+    expect(document.documentElement.dataset.tema).toBe('claro')
+    expect(localStorage.getItem('j360_tema')).toBe('claro')
   })
 
   it('mantém os links originais com login', () => {

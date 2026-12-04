@@ -46,7 +46,7 @@ await comApiIsolada(async api => {
     const r = await Promise.race([resultado, once(browser, 'exit').then(([code]) => { throw Error('Navegador encerrou: '+code) }),
       new Promise((_,reject) => { timer=setTimeout(() => reject(Error('Tempo limite da jornada')),90000) })])
     assert.ok(!r.erro, JSON.stringify(r))
-    assert.deepEqual(r.etapas,['cadastro','roteiro salvo','logout','recuperação após login'])
+    assert.deepEqual(r.etapas,['cadastro','foto e senha alteradas','roteiro salvo','logout','foto e tema recuperados','recuperação após login'])
     assert.deepEqual(r.rotulos, { cadastro: 5, login: 2 })
     console.log('Campos com rótulo associado:', r.rotulos)
     console.log('CT-08 E2E aprovado:', r.etapas.join(' → '))

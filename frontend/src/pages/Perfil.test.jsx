@@ -43,6 +43,23 @@ describe('Tela de Perfil', () => {
     expect(snapshot().dados.conta.avatar).toBe('sol')
   })
 
+  it('explica por que um arquivo incompatível foi recusado', async () => {
+    renderPerfil()
+    const arquivo = new File(['texto'], 'nota.txt', { type: 'text/plain' })
+    fireEvent.change(screen.getByLabelText('Foto de perfil'), { target: { files: [arquivo] } })
+    expect(await screen.findByText('Escolha uma imagem JPG, PNG ou WebP.')).toBeInTheDocument()
+    expect(snapshot().dados.fotoPerfil).toBeUndefined()
+  })
+
+  it('pede que a confirmação corresponda à nova senha', async () => {
+    renderPerfil()
+    fireEvent.change(screen.getByLabelText('Senha atual'), { target: { value: 'Atual1!' } })
+    fireEvent.change(screen.getByLabelText('Nova senha'), { target: { value: 'Outra2!' } })
+    fireEvent.change(screen.getByLabelText('Confirmar nova senha'), { target: { value: 'Outra3!' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Alterar senha' }))
+    expect(await screen.findByText('A confirmação precisa ser igual à nova senha.')).toBeInTheDocument()
+  })
+
   it('salva interesses automaticamente', async () => {
     const user = userEvent.setup()
     renderPerfil()

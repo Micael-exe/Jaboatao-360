@@ -70,9 +70,37 @@ test('contas e migrações em um esquema MySQL isolado', async t => {
     const {dados,revisao}=(await chamar('GET','/api/sessao',null,cookie)).dados
     assert.equal(revisao,1);assert.deepEqual(dados.favoritos_comercio,['c-1']);assert.equal(dados.visitas.length,1)
   })
+  await t.test('rejeita mudanças de senha sem autenticação, confirmação da senha atual ou regra de cadastro', async () => {
+    const alterar = (atual, nova, sessao) => chamar('PATCH', '/api/senha', { contaId, senhaAtual: atual, novaSenha: nova }, sessao)
+    assert.equal((await alterar(cadastro.senha, 'OutraNova2!', '')).status, 401)
+    assert.equal((await alterar('Incorreta1!', 'OutraNova2!', cookie)).status, 403)
+    assert.equal((await alterar(cadastro.senha, 'fraca', cookie)).status, 400)
+    assert.equal((await alterar(cadastro.senha, cadastro.senha, cookie)).status, 400)
+    assert.equal((await chamar('POST', '/api/login', { ...cadastro, categoria: 'empresa' })).status, 200)
+  })
+  await t.test('recusa arquivos de foto inválidos antes de alterar a revisão', async () => {
+    const gravar = fotoPerfil => chamar('PATCH', '/api/dados', { contaId, revisao: 1, alteracoes: { fotoPerfil } }, cookie)
+    assert.equal((await gravar('data:image/svg+xml;base64,AAAA')).status, 400)
+    assert.equal((await gravar('data:image/jpeg;base64,dGV4dG8=')).status, 400)
+    assert.equal((await gravar('data:image/jpeg;base64,' + 'A'.repeat(240000))).status, 413)
+  })
   await t.test('a segunda conta fica isolada; exclusões em cascata e logout são efetivos',async()=>{
     const b=await chamar('POST','/api/cadastro',{...cadastro,email:'bia@example.com'})
     assert.deepEqual(b.dados.dados.roteiros,[])
+    assert.equal(b.dados.dados.fotoPerfil, null)
+    const cookieB = b.headers['Set-Cookie'].split(';')[0]
+    const salvarFoto = (fotoPerfil, revisao) => chamar('PATCH', '/api/dados', {
+      contaId: b.dados.contaId, revisao, alteracoes: { fotoPerfil },
+    }, cookieB)
+    // JPEG preto de um pixel para verificar os bytes retornados pelo login.
+    const foto = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAMCAgMCAgMDAwMEAwMEBQgFBQQEBQoHBwYIDAoMDAsKCwsNDhIQDQ4RDgsLEBYQERMUFRUVDA8XGBYUGBIUFRT/2wBDAQMEBAUEBQkFBQkUDQsNFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBT/wAARCAABAAEDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD8qqKKKAP/2Q=='
+    assert.equal((await salvarFoto(foto, 0)).status, 200)
+    const loginB = await chamar('POST', '/api/login', { ...cadastro, email: 'bia@example.com' })
+    assert.equal(loginB.dados.dados.fotoPerfil, foto)
+    assert.equal((await chamar('GET', '/api/sessao', null, cookie)).dados.dados.fotoPerfil, null)
+    assert.equal((await salvarFoto(null, 1)).status, 200)
+    const [fotos] = await pool.execute('SELECT conta_id FROM fotos_perfil WHERE conta_id=?', [b.dados.contaId])
+    assert.equal(fotos.length, 0)
     const patch={contaId,revisao:1,alteracoes:{roteiros:[]}}
     assert.equal((await chamar('PATCH','/api/dados',patch,b.headers['Set-Cookie'].split(';')[0])).status,409)
     assert.equal((await chamar('PATCH','/api/dados',patch,cookie)).status,200)
@@ -90,6 +118,14 @@ test('contas e migrações em um esquema MySQL isolado', async t => {
     assert.equal(atualizado.revisao, anterior.revisao + 1)
     assert.equal(atualizado.dados.conta.avatar, 'sol')
     assert.equal(atualizado.dados.conta.cidade, 'Olinda')
+    const login = senha => chamar('POST', '/api/login', { ...cadastro, categoria: 'empresa', senha })
+    const outraSessao = (await login(cadastro.senha)).headers['Set-Cookie'].split(';')[0]
+    const novaSenha = 'NovaPraia2!'
+    assert.equal((await chamar('PATCH', '/api/senha', { contaId, senhaAtual: cadastro.senha, novaSenha }, cookie)).status, 200)
+    assert.equal((await login(cadastro.senha)).status, 401)
+    assert.equal((await login(novaSenha)).status, 200)
+    assert.equal((await chamar('GET', '/api/sessao', null, outraSessao)).dados, null)
+    assert.equal((await chamar('GET', '/api/sessao', null, cookie)).dados.contaId, contaId)
     await chamar('POST','/api/sair',{},cookie)
     assert.equal((await chamar('GET','/api/sessao',null,cookie)).dados,null)
     assert.equal((await chamar('PATCH','/api/dados',patch,cookie)).status,401)

@@ -4,6 +4,8 @@ import { aguardarGravacao, informar, sair } from '../data/banco'
 import { ramos } from '../data/acesso'
 import useDadosConta from '../hooks/useLocalStorage'
 import CtaBand from '../components/home/CtaBand'
+import FotoPerfil from '../components/FotoPerfil'
+import SenhaPerfil from '../components/SenhaPerfil'
 import Footer from '../components/Footer'
 import { atrativos, interessesDisponiveis } from '../data/dados'
 import './Home.css' // tokens de cor, container, botões e chamada final compartilhados com a home
@@ -66,6 +68,7 @@ export default function Perfil() {
   const { state } = useLocation()
   const [aba, setAba] = useState('conta')
   const [conta, setConta] = useDadosConta('j360_conta', contaInicial)
+  const [foto] = useDadosConta('j360_fotoPerfil', null)
   const [prefs, setPrefs] = useDadosConta('j360_preferencias', preferenciasIniciais)
   const [visitas, setVisitas] = useDadosConta('j360_visitas', visitasIniciais)
   const [roteiros] = useDadosConta('j360_roteiros', [])
@@ -142,7 +145,7 @@ export default function Perfil() {
             <div className="sobre-disco perfil-disco">
               <span className="sobre-dial" aria-hidden="true" />
               <span className={`perfil-avatar perfil-tom--${tomValido(conta.avatar)}`} aria-hidden="true">
-                {iniciais(conta.nome)}
+                {foto ? <img src={foto} alt="" className="perfil-avatar-foto" /> : iniciais(conta.nome)}
               </span>
             </div>
           </div>
@@ -177,6 +180,7 @@ export default function Perfil() {
               {aba === 'conta' && (
                 <section aria-labelledby="perfil-conta-titulo">
                   <h2 id="perfil-conta-titulo" className="sobre-h2">Dados da conta</h2>
+                  <FotoPerfil foto={foto} />
                   <form onSubmit={salvarConta} className="perfil-form">
                     <fieldset className="perfil-tons">
                       <legend>Cor do avatar</legend>
@@ -278,6 +282,7 @@ export default function Perfil() {
                       )}
                     </div>
                   </form>
+                  <SenhaPerfil />
                 </section>
               )}
 

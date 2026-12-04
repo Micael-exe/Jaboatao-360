@@ -1,6 +1,8 @@
 import { catalogo, interessesDisponiveis } from '../../frontend/src/data/dados.js'
 import { cnpjValido } from '../../src/regras.mjs'
 
+import { prefixoFoto, tamanhoMaximoFoto } from '../../src/foto.mjs'
+
 export class Falha extends Error {
   constructor(status, mensagem) { super(mensagem); this.status = status }
 }
@@ -37,6 +39,17 @@ export function validarAlteracoes(m) {
   exigir(m && typeof m === 'object' && !Array.isArray(m))
   for (const [chave,v] of Object.entries(m)) {
     switch (chave) {
+      case 'fotoPerfil': {
+        if (v === null) break
+        exigir(typeof v === 'string' && v.startsWith(prefixoFoto), 'Envie uma foto JPEG.')
+        const base64 = v.slice(prefixoFoto.length)
+        exigir(base64.length <= 4 * Math.ceil(tamanhoMaximoFoto / 3), 'Foto muito grande.', 413)
+        const imagem = Buffer.from(base64, 'base64')
+        exigir(imagem.length <= tamanhoMaximoFoto, 'Foto muito grande.', 413)
+        exigir(imagem.length >= 4 && imagem[0] === 255 && imagem[1] === 216 && imagem[2] === 255 &&
+          imagem.at(-2) === 255 && imagem.at(-1) === 217 && imagem.toString('base64') === base64, 'Foto JPEG inválida.')
+        break
+      }
       case 'conta': validarConta(v); break
       case 'preferencias':
         exigir(v && ['tranquilo','moderado','intenso'].includes(v.ritmo) && ['$','$$','$$$'].includes(v.orcamento))
@@ -77,6 +90,10 @@ async function gravarRoteiro(cx,conta,r,id,posicao,edita) {
   await removerAusentes(cx,'paradas','conta_id=? AND roteiro_id=?',[conta,id],'uid',r.paradas.map(p=>String(p.uid)))
 }
 export async function persistir(cx,id,m) {
+  if (Object.hasOwn(m, 'fotoPerfil')) {
+    if (m.fotoPerfil === null) await cx.execute('DELETE FROM fotos_perfil WHERE conta_id=?', [id])
+    else await gravarLinha(cx, 'fotos_perfil', { conta_id: id }, { imagem: Buffer.from(m.fotoPerfil.slice(prefixoFoto.length), 'base64') })
+  }
   if (m.conta) {
     const c=m.conta
     await cx.execute('UPDATE contas SET nome=?, email=?, cidade=?, tipo=?, avatar=COALESCE(?,avatar) WHERE id=?',
@@ -111,6 +128,7 @@ export async function carregar(cx,id) {
     n.nome AS negocio,n.ramo,n.bairro,n.cnpj FROM contas c LEFT JOIN negocios n ON n.conta_id=c.id WHERE c.id=?`)
   exigir(c,'Sessão encerrada.',401)
   const {id:contaId,revisao,...conta} = c
+  const [foto] = await linhas('SELECT imagem FROM fotos_perfil WHERE conta_id=?')
   const [p] = await linhas('SELECT * FROM preferencias WHERE conta_id=?')
   const itens = await linhas('SELECT interesse FROM interesses_conta WHERE conta_id=? ORDER BY interesse')
   const favoritos = await linhas('SELECT local_id FROM favoritos WHERE conta_id=? ORDER BY local_id')
@@ -122,6 +140,7 @@ export async function carregar(cx,id) {
   const rascunho = porRota.get('@rascunho') ?? {...vazio}
   if (porRota.delete('@rascunho')) rascunho.id = rotas.find(r=>r.id==='@rascunho').edita_id
   return {contaId,revisao,dados:{
+    fotoPerfil: foto ? prefixoFoto + foto.imagem.toString('base64') : null,
     conta,preferencias:{interesses:itens.map(i=>i.interesse),ritmo:p.ritmo,orcamento:p.orcamento,
       notificacoes:{novidades:Boolean(p.novidades),roteiros:Boolean(p.lembretes_roteiros),comercio:Boolean(p.ofertas_comercio)}},
     favoritos_comercio:favoritos.map(f=>f.local_id),visitas,roteiros:[...porRota.values()],rascunho,

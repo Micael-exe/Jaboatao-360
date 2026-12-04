@@ -22,6 +22,12 @@
 .perfil-tom--vivo { background: var(--h-verde-vivo); color: var(--h-branco); }
 .perfil-tom--claro { background: var(--color-green-300, #9fd1c5); color: var(--h-mare); }
 
+.perfil-avatar-foto { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+.perfil-foto-campo { display: grid; gap: .45rem; max-width: 32rem; margin-block: 1rem 1.75rem; }
+.perfil-foto-campo small { color: var(--h-texto-2); }
+.perfil-foto-campo input::file-selector-button { padding: .3rem .75rem; margin-right: .75rem; cursor: pointer; }
+.perfil-foto-campo p:empty { display: none; }
+
 /* Índice lateral com botões (mesmo desenho do índice da Sobre) */
 .perfil-indice button {
   display: block; width: 100%; white-space: nowrap; padding: 0.35rem 0.85rem; cursor: pointer;
