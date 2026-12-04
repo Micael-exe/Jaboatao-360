@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import logoColorida from '../assets/logo-jaboatao360-navbar.webp'
 import logoBranca from '../assets/logo-jaboatao360-navbar-branca.webp'
 import useSessao from '../hooks/useSessao'
+import BotaoTema from './BotaoTema'
 import './Navbar.css'
 
 // 'restrito' indica os caminhos que só aparecem depois do login ou cadastro
@@ -117,6 +118,7 @@ export default function Navbar() {
             </Link>
           ))}
         </div>
+        <BotaoTema />
       </div>
     </nav>
   )

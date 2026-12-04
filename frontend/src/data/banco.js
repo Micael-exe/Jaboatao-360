@@ -55,6 +55,11 @@ export async function autenticar(acao,dados,signal) {
   receberConta(s)
   avisarAbas()
 }
+export async function trocarSenha(senhaAtual, novaSenha) {
+  if (!atual) throw new Error('Entre novamente na sua conta.')
+  await pedir('/api/senha', 'PATCH', { contaId: atual.contaId, senhaAtual, novaSenha })
+}
+
 export async function sair() {
   await aguardarGravacao()
   await pedir('/api/sair','POST',{})

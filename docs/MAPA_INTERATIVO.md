@@ -190,3 +190,8 @@ Os estilos de exploração ficam em `frontend/src/mapa/ExplorarMapa.css`, os da 
 **Verificação do redesign anterior.** O frontend passou no lint e nos 92 testes. O build de produção terminou com aviso de tamanho do pacote principal. No Edge, em janelas de 1380 × 900 e 390 × 844 px, foram conferidos a disposição da lista, a numeração, a busca sem resultados, os filtros, a seleção pelo marcador e pela lista, as opções de partida e o roteiro temático. A sessão, a posição do GPS e a resposta da rota foram simuladas. A conferência das imagens de ruas do OpenStreetMap depende de acesso ao serviço externo. O zoom continua disponível; a animação de zoom por CSS foi desligada na exploração para permitir trocar de modo durante o reenquadramento.
 
 **Verificação dos ícones.** O lint, os 92 testes e o build do frontend passaram. No navegador, em larguras de 1380 e 390 px, foram conferidos o desenho e a cor dos símbolos, o destaque da seleção, os filtros e a abertura da ficha pelo marcador. A sessão, o GPS e a resposta de rota foram simulados nessa conferência.
+
+### Aparência no modo escuro
+
+O botão de lua ou sol da barra superior também controla a página Mapa. No modo escuro, filtros, campos de busca e controles usam a paleta verde-maré sobre fundos escuros. O filtro de cor da cartografia se aplica à camada de mosaicos do Leaflet. Fotografias dos locais conservam suas cores, e o marcador selecionado mantém destaque próprio. A preferência do navegador está descrita na [seção 23.4 da documentação](DOCUMENTACAO.md#234-tema-claro-e-escuro).
+

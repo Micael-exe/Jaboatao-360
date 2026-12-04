@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS fotos_perfil (
+  conta_id CHAR(36) PRIMARY KEY,
+  imagem MEDIUMBLOB NOT NULL,
+  FOREIGN KEY (conta_id) REFERENCES contas(id) ON DELETE CASCADE
+) ENGINE=InnoDB;

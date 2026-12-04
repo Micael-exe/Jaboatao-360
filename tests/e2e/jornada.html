@@ -35,6 +35,7 @@ function verificarRotulos(tela) {
 }
 const email = crypto.randomUUID()+'@example.test'
 const senha = 'Passeio1!'
+const novaSenha = 'MareAlta2!'
 const nome = 'Praias • '+crypto.randomUUID()
 const etapas = []
 try {
@@ -46,6 +47,31 @@ try {
   await clicar('Criar conta')
   await pagina('/perfil','button')
   etapas.push('cadastro')
+  const temaAntes = doc().documentElement.dataset.tema
+  doc().querySelector('.nav-tema').click()
+  const temaEscolhido = temaAntes === 'escuro' ? 'claro' : 'escuro'
+  await esperar(() => doc().documentElement.dataset.tema === temaEscolhido, 'mudança de tema')
+
+  const canvas = doc().createElement('canvas')
+  canvas.width = 120; canvas.height = 80
+  const desenho = canvas.getContext('2d')
+  desenho.fillStyle = '#178273'
+  desenho.fillRect(0, 0, 120, 80)
+  const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'))
+  const w = frame.contentWindow
+  const arquivos = new w.DataTransfer()
+  arquivos.items.add(new w.File([png], 'avatar.png', { type: 'image/png' }))
+  const campoFoto = doc().querySelector('#perfil-foto')
+  campoFoto.files = arquivos.files
+  campoFoto.dispatchEvent(new w.Event('change', { bubbles: true }))
+  await esperar(() => doc().body.textContent.includes('Foto salva.'), 'gravação da foto')
+  const foto = doc().querySelector('.perfil-avatar-foto').src
+  await preencher('#senha-atual', senha)
+  await preencher('#senha-nova', novaSenha)
+  await preencher('#senha-confirmacao', novaSenha)
+  await clicar('Alterar senha')
+  await esperar(() => doc().body.textContent.includes('Senha alterada.'), 'confirmação da troca de senha')
+  etapas.push('foto e senha alteradas')
   frame.src = '/roteiros'
   await preencher('input[placeholder="Nome do roteiro"]', nome)
   await clicar('+ Adicionar')
@@ -60,7 +86,14 @@ try {
   await preencher('#login-turista-email', email)
   await preencher('#login-turista-senha', senha)
   await clicar('Entrar')
-  await pagina('/perfil','button')
+  await esperar(() => doc().body.textContent.includes('Confira o e-mail, a senha e a categoria.'), 'recusa da senha anterior')
+  await preencher('#login-turista-senha', novaSenha)
+  await clicar('Entrar')
+  await pagina('/perfil','.perfil-avatar-foto')
+  await esperar(() => doc().querySelector('.perfil-avatar-foto')?.naturalWidth === 80, 'decodificação do avatar quadrado')
+  if (doc().querySelector('.perfil-avatar-foto').src !== foto || doc().documentElement.dataset.tema !== temaEscolhido)
+    throw Error('Foto ou tema não persistiu.')
+  etapas.push('foto e tema recuperados')
   frame.src = '/roteiros'
   await esperar(() => [...doc().querySelectorAll('h1,h2,h3,h4')].some(h => h.textContent === nome), 'roteiro recuperado')
   etapas.push('recuperação após login')

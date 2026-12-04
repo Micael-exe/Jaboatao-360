@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
-import { senhaValida } from '../../src/regras.mjs'
+import { mensagemSenha, senhaValida } from '../../src/regras.mjs'
 import { transacao } from './conexao.mjs'
 import { carregar, exigir, Falha, normalizarEmail, persistir, validarAlteracoes, validarConta } from './dados.mjs'
 
@@ -59,12 +59,14 @@ export function criarApi(pool,verificar,{seguro=false}={}) {
         exigir(new URL(req.headers.origin).host===req.headers.host,'Origem inválida.',403)
       }
       const v=mutacao ? await lerCorpo(req) : {}
-      if (rota==='POST /api/login' || rota==='POST /api/cadastro') {
+      if (['POST /api/login', 'POST /api/cadastro', 'PATCH /api/senha'].includes(rota)) {
         if (Date.now()-inicio>=60000) { inicio=Date.now(); frequencia.clear() }
         const ip=req.socket.remoteAddress || 'local'
         const tentativas=frequencia.get(ip) || 0
         exigir(tentativas<20,'Muitas tentativas. Aguarde um minuto.',429)
         frequencia.set(ip,tentativas+1)
+      }
+      if (rota==='POST /api/login' || rota==='POST /api/cadastro') {
         const email=normalizarEmail(v.email)
         exigir(typeof v.senha==='string' && v.senha.length<=256 && v.senha.length>0,'Informe uma senha válida.')
         const novoToken=randomBytes(32).toString('hex')
@@ -90,6 +92,7 @@ export function criarApi(pool,verificar,{seguro=false}={}) {
           const ok=await confere(v.senha,usuario?.senha_hash)
           exigir(ok && usuario?.tipo===categorias[v.categoria],'Confira o e-mail, a senha e a categoria.',401)
           id=usuario.id
+          hash=usuario.senha_hash
         }
         const estado=await transacao(pool,async cx=>{
           if (conta) {
@@ -97,6 +100,11 @@ export function criarApi(pool,verificar,{seguro=false}={}) {
             await cx.execute('INSERT INTO preferencias(conta_id) VALUES (?)',[id])
             await cx.execute('INSERT INTO interesses_conta(conta_id,interesse) VALUES (?,?),(?,?)',[id,'praias',id,'historia'])
             await persistir(cx,id,{...legado,conta})
+          }
+          if (!conta) {
+            // Serializa a emissão da sessão com trocas de senha concorrentes.
+            const [[atual]] = await cx.execute('SELECT senha_hash,tipo FROM contas WHERE id=? FOR UPDATE', [id])
+            exigir(atual?.senha_hash === hash && atual.tipo === categorias[v.categoria], 'Confira o e-mail, a senha e a categoria.', 401)
           }
           if (token) await cx.execute('DELETE FROM sessoes WHERE token_hash=?',[resumir(token)])
           await cx.execute('DELETE FROM sessoes WHERE expira_em<=?',[Date.now()])
@@ -111,12 +119,26 @@ export function criarApi(pool,verificar,{seguro=false}={}) {
         res.setHeader('Set-Cookie',cookie('',0))
         return enviar(200,{})
       }
-      exigir(['GET /api/sessao','PATCH /api/dados'].includes(rota),'Recurso inexistente.',404)
+      exigir(['GET /api/sessao','PATCH /api/dados','PATCH /api/senha'].includes(rota),'Recurso inexistente.',404)
       const [[sessao]]=token ? await pool.execute('SELECT conta_id FROM sessoes WHERE token_hash=? AND expira_em>?',[resumir(token),Date.now()]) : [[]]
       if (rota==='GET /api/sessao') return enviar(200,sessao ? await transacao(pool,cx=>carregar(cx,sessao.conta_id)) : null)
       exigir(sessao,'Entre novamente na sua conta.',401)
       const id=sessao.conta_id
       exigir(v.contaId===id,'A conta ativa mudou. Reabra a página.',409)
+      if (rota === 'PATCH /api/senha') {
+        exigir(typeof v.senhaAtual === 'string' && v.senhaAtual.length > 0 && v.senhaAtual.length <= 256, 'Informe a senha atual.')
+        exigir(typeof v.novaSenha === 'string' && v.novaSenha.length <= 256 && senhaValida(v.novaSenha), mensagemSenha)
+        exigir(v.novaSenha !== v.senhaAtual, 'Escolha uma senha diferente da atual.')
+        const [[conta]] = await pool.execute('SELECT senha_hash FROM contas WHERE id=?', [id])
+        exigir(await confere(v.senhaAtual, conta?.senha_hash), 'Senha atual incorreta.', 403)
+        const novoHash = await gerarHash(v.novaSenha)
+        await transacao(pool, async cx => {
+          const [r] = await cx.execute('UPDATE contas SET senha_hash=? WHERE id=? AND senha_hash=?', [novoHash, id, conta.senha_hash])
+          exigir(r.affectedRows === 1, 'A senha mudou. Confira a senha atual.', 409)
+          await cx.execute('DELETE FROM sessoes WHERE conta_id=? AND token_hash<>?', [id, resumir(token)])
+        })
+        return enviar(200, {})
+      }
       exigir(Number.isSafeInteger(v.revisao) && v.revisao>=0)
       validarAlteracoes(v.alteracoes)
       if (v.alteracoes.conta) {

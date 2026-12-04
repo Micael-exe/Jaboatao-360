@@ -1274,3 +1274,42 @@ O repositório é público. A execução #75 do commit de base 31b6067 passou no
 Em `/mapa`, a navegação entre **Explorar no mapa** e **Descobrir lugares e montar roteiro** usa duas opções de texto. A página retoma a foto panorâmica, a tipografia e o verde-maré da Home e da Sobre. Na exploração, a lista e os marcadores usam o mesmo ícone verde para cada tipo de local. A ficha do local reúne os horários e as opções de trajeto.
 
 A alteração está nos componentes e estilos do mapa em `frontend/src/pages/` e `frontend/src/mapa/`. A estrutura responsiva, as convenções da lista e o roteiro de conferência estão em [Mapa interativo](MAPA_INTERATIVO.md#exploração-em-lista-e-mapa).
+
+## 23. Foto de perfil, senha e aparência
+
+### 23.1 Atualizar o banco existente
+
+1. Pare a API com `Ctrl+C` e aplique o pacote na raiz do projeto, preservando as subpastas. Use o mesmo `backend/.env.local` e o mesmo banco da instalação atual.
+2. Com o MySQL em execução, abra um terminal em `backend/` e execute `npm run migrate`. O migrador valida o histórico e aplica `003_fotos_perfil.sql`. Pode repetir o comando. Para a primeira instalação, siga a seção 20.3.
+3. Ainda em `backend/`, execute `npm start`. Em outro terminal, em `frontend/`, execute `npm run dev`. Se usa os pacotes compilados, refaça `npm run build` em cada pasta e use `npm run migrate:dist` antes de `npm run start:dist` no backend.
+4. Para conferir no MySQL Workbench, selecione o esquema configurado em `DB_NAME` e execute as consultas abaixo. A primeira mostra a migração. Depois de escolher uma foto, a segunda mostra o tamanho dos bytes gravados.
+
+```sql
+SELECT versao, aplicada_em FROM migracoes WHERE versao = '003_fotos_perfil.sql';
+SELECT conta_id, OCTET_LENGTH(imagem) AS bytes_da_foto FROM fotos_perfil;
+```
+
+A tabela `fotos_perfil` tem uma linha por conta que enviou uma imagem. A chave primária `conta_id` referencia `contas.id`, com exclusão em cascata. Contas antigas e novas começam sem linha nessa tabela e continuam exibindo as iniciais e a cor escolhida. Remover a foto exclui apenas a linha da imagem.
+
+### 23.2 Escolher, substituir ou remover a foto
+
+Em **Perfil → Conta → Foto de perfil**, escolha um JPG, PNG ou WebP de até 8 MiB. A imagem é recortada ao centro, convertida para JPEG quadrado de até 384 × 384 pixels e salva automaticamente. Aguarde **Foto salva.** antes de fechar. Escolher outro arquivo substitui a foto. **Remover foto** volta a mostrar as iniciais. A imagem acompanha a conta em outros dispositivos.
+
+O frontend envia `alteracoes.fotoPerfil` pela rota autenticada `PATCH /api/dados`, usando o identificador da conta e a revisão já usados nas demais edições. A API confere a representação base64, os marcadores do JPEG e o limite de 160 KiB. Grava os bytes em `fotos_perfil.imagem` (MEDIUMBLOB) na mesma transação da revisão. O login e `GET /api/sessao` recuperam a foto. Enviar `null` remove a foto. Omitir esse campo preserva a imagem ao editar outros dados.
+
+### 23.3 Alterar a senha
+
+Em **Perfil → Conta → Segurança da conta**, informe a senha atual, a nova senha e sua confirmação. A nova senha deve ser diferente da atual, ter de 6 a 256 caracteres e incluir letra maiúscula, número e caractere especial. A confirmação é conferida no formulário.
+
+A rota autenticada `PATCH /api/senha` recebe `contaId`, `senhaAtual` e `novaSenha`. A API verifica o hash atual com scrypt e aplica a regra do cadastro. Ao confirmar a troca, produz um novo sal aleatório e substitui `contas.senha_hash` dentro de uma transação. A atualização condicional impede que duas trocas simultâneas sobrescrevam a senha uma da outra. O navegador atual continua conectado e as outras sessões são encerradas. Uma senha atual incorreta mantém a credencial anterior. O próximo login exige a nova senha.
+
+### 23.4 Tema claro e escuro
+
+A lua ativa o modo escuro e o sol restaura o claro na barra superior, inclusive no login e no celular. São ícones SVG com rótulos acessíveis e acionamento pelo teclado. Na primeira visita, o site acompanha a preferência de cor do sistema. A escolha manual fica em `localStorage` na chave `j360_tema`, vale para todas as páginas e é sincronizada entre abas do mesmo navegador. Se o armazenamento estiver bloqueado, o botão funciona durante a visita. A aparência do mapa está descrita em [MAPA_INTERATIVO.md](MAPA_INTERATIVO.md).
+
+### 23.5 Como verificar
+
+- **Interface** — Em `frontend/`, rode `npm run lint`, `npm test` e `npm run build`.
+- **Banco e API** — Com o MySQL de teste configurado conforme a seção 20.7, em `backend/`, rode `npm run lint`, `npm run coverage` e `npm run build`. A integração cobre credenciais inválidas, formato e tamanho da foto, sessões e login com a nova senha.
+- **Navegador real** — Após o build do frontend, rode `npm run test:e2e` em `backend/`. A jornada seleciona um PNG de teste, aguarda sua gravação, troca a senha, salva um roteiro e sai. Verifica a recusa da senha antiga e recupera foto, roteiro e tema depois do login com a nova senha.
+
