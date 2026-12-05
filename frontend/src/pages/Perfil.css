@@ -47,7 +47,6 @@
 
 /* Conteúdo */
 .perfil-conteudo { min-width: 0; }
-.perfil .notice { margin-bottom: 2rem; }
 .perfil-bloco + .perfil-bloco, .perfil-form.perfil-bloco + .perfil-bloco { margin-top: 2.5rem; padding-top: 2.5rem; border-top: 1px solid var(--h-borda); }
 .perfil-h3 { margin-bottom: 1rem; font-size: 1.25rem; color: var(--h-titulo); }
 
@@ -120,3 +119,12 @@
   .perfil-indice > ul { align-items: flex-start; flex-wrap: wrap; overflow: visible; }
   .perfil .perfil-subindice { margin-left: .55rem; }
 }
+
+.perfil-btn-perigo { justify-self: start; background-color: #a5362c; color: #fff; cursor: pointer; }
+.perfil-btn-perigo:hover { background-color: #852a23; }
+.perfil-btn-perigo:disabled { cursor: wait; opacity: .7; }
+.perfil-foto-campo .perfil-btn-perigo { margin-top: .4rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .perfil-letra { animation: perfil-escrever 100ms ease-out backwards; }
+}
+@keyframes perfil-escrever { from { opacity: 0; } to { opacity: 1; } }

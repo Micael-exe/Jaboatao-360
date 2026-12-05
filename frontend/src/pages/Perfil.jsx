@@ -69,6 +69,26 @@ const iniciais = (nome) => {
 // Valores antigos (emoji salvo no navegador) caem na cor padrão
 const tomValido = (tom) => (tonsAvatar.some((t) => t.id === tom) ? tom : 'espuma')
 
+const segmentador = typeof Intl.Segmenter === 'function' && new Intl.Segmenter('pt-BR', { granularity: 'grapheme' })
+
+function SaudacaoPerfil({ nome }) {
+  const texto = 'Olá, ' + nome
+  const letrasNome = segmentador ? Array.from(segmentador.segment(nome), parte => parte.segment) : Array.from(nome)
+  const abertura = ['O', 'l', 'á', ', ']
+  const inicioNome = (abertura.length - 1) * 80 + 750
+  const letras = [...abertura, ...letrasNome]
+  const atraso = i => i < abertura.length ? i * 80 : inicioNome + (i - abertura.length) * 80
+  return (
+    <h1 id="perfil-titulo-pagina" className="sobre-hero-titulo" aria-label={texto}>
+      <span key={nome} aria-hidden="true">
+        {letras.map((letra, i) => (
+          <span key={i} className="perfil-letra" style={{ animationDelay: atraso(i) + 'ms' }}>{letra}</span>
+        ))}
+      </span>
+    </h1>
+  )
+}
+
 export default function Perfil() {
   const navigate = useNavigate()
   const { state } = useLocation()
@@ -132,11 +152,7 @@ export default function Perfil() {
           <div className="home-container sobre-hero-grid">
             <div>
               <p className="perfil-eyebrow">Perfil</p>
-              <h1 id="perfil-titulo-pagina" className="sobre-hero-titulo">{conta.nome}</h1>
-              <p className="sobre-hero-texto">
-                {tipoValido(conta.tipoUsuario)}
-                {conta.cidade ? `, ${conta.cidade}` : ''}. {conta.email}
-              </p>
+              <SaudacaoPerfil nome={conta.nome} />
               <dl className="home-stats" aria-label="Seu resumo no Jaboatão 360">
                 {numeros.map(({ valor, rotulo }) => (
                   <div key={rotulo} className="home-stat">
@@ -291,7 +307,7 @@ export default function Perfil() {
                         <button type="submit" className="home-btn home-btn--verde">
                           Salvar alterações
                         </button>
-                        <button type="button" className="perfil-remover" onClick={async () => {
+                        <button type="button" className="home-btn perfil-btn-perigo" onClick={async () => {
                           try { await sair(); navigate('/login', { replace: true }) }
                           catch (erro) { informar(erro.message) }
                         }}>

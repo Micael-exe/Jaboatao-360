@@ -108,11 +108,11 @@ O catálogo padrão contém dados demonstrativos: fotos, coordenadas, descriçõ
 
 Mapa e Roteiros ficam disponíveis após o login.
 
-Em **Mapa** (`/mapa`), a exploração abre diretamente. O mapa exibe todos os locais com coordenadas, permite busca por nome e filtros como praias, comércio, gastronomia, cultura e história, parques, museus, shoppings, artesanato, bares, aventura e hospedagem (conforme as categorias disponíveis). A lista lateral também inclui locais sem coordenadas, sem inventar marcadores. Ao selecionar um local, são exibidas as informações disponíveis, como foto, descrição, bairro, faixa de preço, horário semanal e duração sugerida da visita. O estado de abertura considera o fuso de Recife; horários não informados permanecem a confirmar. A distância em linha reta ao ponto de partida é informativa e não exclui locais. Para traçar uma rota, escolha uma partida pelo GPS ou manualmente; o OSRM fornece a geometria, a distância e o tempo estimado de carro, sem trânsito em tempo real.
+Em **Mapa** (`/mapa`), a exploração abre diretamente. O mapa exibe todos os locais com coordenadas, permite busca por nome e filtros como praias, comércio, gastronomia, cultura e história, parques, museus, shoppings, artesanato, bares, aventura e hospedagem (conforme as categorias disponíveis). A lista lateral também inclui locais sem coordenadas, sem inventar marcadores. Em **Locais encontrados**, deixe o mouse sobre um resultado por um segundo para ver a foto disponível. A prévia fecha ao sair. No mapa, o clique no marcador abre a ficha. Ao selecionar um local, são exibidas as informações disponíveis, como foto, descrição, bairro, faixa de preço, horário semanal e duração sugerida da visita. O estado de abertura considera o fuso de Recife; horários não informados permanecem a confirmar. A distância em linha reta ao ponto de partida é informativa e não exclui locais. Para traçar uma rota, escolha uma partida pelo GPS ou manualmente; o OSRM fornece a geometria, a distância e o tempo estimado de carro, sem trânsito em tempo real.
 
 Em **Roteiros** (`/roteiros`), escolha como começar:
 
-- **Descobrir lugares e montar roteiro** abre o filtro de interesses. Arraste cada foto para a esquerda para pular ou para a direita para visitar. A dica desaparece na primeira decisão por gesto, botão ou seta do teclado. Escolha a partida para calcular o percurso.
+- **Descobrir lugares e montar roteiro** abre o filtro de interesses. Arraste cada foto para a esquerda para pular ou para a direita para visitar. Duas setas cinza indicam as direções e pulsam lentamente. As setas desaparecem na primeira decisão por gesto, botão ou seta do teclado. Escolha a partida para calcular o percurso.
 - **Montar manualmente** abre o catálogo e o editor de paradas, horários e data. O atalho **Ver roteiro** do Comércio abre diretamente o rascunho em andamento.
 - **Ver roteiros prontos** permite selecionar um passeio temático ou reutilizar os locais de um roteiro salvo. O percurso é recalculado para a partida e os horários atuais.
 
@@ -324,7 +324,7 @@ Recomendações: WebP, 1600 px de largura para o `hero` e 1000 px para os cards,
 
 **Atualização para quem já usa o projeto.** Com o MySQL em execução, extraia os arquivos na raiz e rode `npm run migrate` em `backend/` antes de reiniciar a API com `npm start`. Em outro terminal, rode `npm run dev` em `frontend/`. A migração `003_fotos_perfil.sql` atende bancos novos e existentes. Instruções e consulta de conferência na [seção 23 da documentação](docs/DOCUMENTACAO.md#23-foto-de-perfil-senha-e-aparência).
 
-Em **Perfil → Conta**, o índice abre atalhos para **Aparência** (foto e cor do avatar), **Informações** (dados e saída da conta) e **Segurança** (senha). Cada atalho leva à seção na mesma página. O botão de lua ou sol na barra superior alterna o tema em todas as páginas. A preferência de aparência fica neste navegador.
+Em **Perfil → Conta**, o índice abre atalhos para **Aparência** (foto e cor do avatar), **Informações** (dados e saída da conta) e **Segurança** (senha). O topo exibe “Olá, [nome]” com efeito de escrita. Cidade, categoria e e-mail ficam em **Informações**. Cada nova página abre no topo, e os atalhos internos levam à seção escolhida. O perfil respeita a preferência de movimento reduzido do navegador. O botão de lua ou sol na barra superior alterna o tema em todas as páginas. A preferência de aparência fica neste navegador.
 
 | O que a pessoa faz | O que fica salvo na conta |
 |---|---|

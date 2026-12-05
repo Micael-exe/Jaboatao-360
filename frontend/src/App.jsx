@@ -1,6 +1,6 @@
-import { Fragment, useSyncExternalStore } from 'react'
+import { Fragment, useLayoutEffect, useSyncExternalStore } from 'react'
 import { aviso, observar, versaoDaConta } from './data/banco'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
 import Mapa from './pages/Mapa'
 import Sobre from './pages/Sobre'
@@ -18,10 +18,26 @@ function Protegida({ children }) {
   return useSessao() ? <Fragment key={versao}>{children}</Fragment> : <Navigate to="/login" replace />
 }
 
+function RolagemDePagina() {
+  const { pathname } = useLocation()
+  useLayoutEffect(() => {
+    const historico = window.history
+    if (!('scrollRestoration' in historico)) return
+    const anterior = historico.scrollRestoration
+    historico.scrollRestoration = 'manual'
+    return () => { historico.scrollRestoration = anterior }
+  }, [])
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+  }, [pathname])
+  return null
+}
+
 function App() {
   const mensagem = useSyncExternalStore(observar, aviso)
   return (
     <BrowserRouter>
+      <RolagemDePagina />
       <Navbar />
       {mensagem && <p className="notice" role="alert" style={{ position: 'fixed', bottom: 0, left: 12, zIndex: 1200 }}>{mensagem}</p>}
       <Routes>

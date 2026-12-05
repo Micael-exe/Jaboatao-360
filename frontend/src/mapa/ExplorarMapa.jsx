@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap, useMapEvents } from 'react-leaflet'
 import { divIcon, DomEvent } from 'leaflet'
 import 'leaflet/dist/leaflet.css'
@@ -64,6 +65,94 @@ function Detalhes({local:l,fechar,demonstrativo,origem,rota,carregando,onRota,on
     {!temCoordenadas(l)&&<p className="exp-notice">Sem localização cadastrada. Disponível na lista, sem marcador no mapa.</p>}
   </article>
 }
+function posicionarBalao(item) {
+  const r = item.getBoundingClientRect()
+  const tela = document.documentElement.clientWidth || window.innerWidth
+  const margem = 8
+  const ponta = 10
+  const largura = Math.min(248, tela - 2 * margem, (window.innerHeight - 2 * margem) * 16 / 9)
+  const altura = largura * 9 / 16
+  const limitar = (valor, min, max) => Math.max(min, Math.min(valor, max))
+  const centroX = r.left + r.width / 2
+  const centroY = r.top + r.height / 2
+  let lado, esquerda, topo, ancora
+
+  if (r.right + ponta + largura <= tela - margem) {
+    lado = 'direita'
+    esquerda = r.right + ponta
+    topo = limitar(centroY - altura / 2, margem, window.innerHeight - altura - margem)
+    ancora = limitar(centroY - topo, 18, altura - 18)
+  } else {
+    const abaixo = window.innerHeight - r.bottom - margem
+    lado = abaixo >= altura + ponta || abaixo >= r.top - margem ? 'abaixo' : 'acima'
+    esquerda = limitar(centroX - largura / 2, margem, tela - largura - margem)
+    const y = lado === 'abaixo' ? r.bottom + ponta : r.top - ponta - altura
+    topo = limitar(y, margem, window.innerHeight - altura - margem)
+    ancora = limitar(centroX - esquerda, 18, largura - 18)
+  }
+  return { lado, estilo: { left: esquerda, top: topo, width: largura, '--ancora': ancora + 'px', '--ponta': ponta + 'px' } }
+}
+
+function ResultadoLocal({ local: l, selecionado, selecionar }) {
+  const [posicao, setPosicao] = useState(null)
+  const [visivel, setVisivel] = useState(false)
+  const espera = useRef(null)
+  const remocao = useRef(null)
+  const fechar = useCallback(() => {
+    clearTimeout(espera.current)
+    setVisivel(false)
+    clearTimeout(remocao.current)
+    remocao.current = setTimeout(() => {
+      remocao.current = null
+      setPosicao(null)
+    }, 100)
+  }, [])
+  useEffect(() => () => {
+    clearTimeout(espera.current)
+    clearTimeout(remocao.current)
+  }, [])
+  useEffect(() => {
+    if (!posicao) return
+    window.addEventListener('scroll', fechar, true)
+    window.addEventListener('resize', fechar)
+    return () => {
+      window.removeEventListener('scroll', fechar, true)
+      window.removeEventListener('resize', fechar)
+    }
+  }, [posicao, fechar])
+
+  function abrir(evento) {
+    if (evento.pointerType !== 'mouse' || !l.foto) return
+    const item = evento.currentTarget
+    clearTimeout(espera.current)
+    espera.current = setTimeout(() => {
+      setPosicao(posicionarBalao(item))
+    }, 600)
+  }
+  return (
+    <div className="exp-resultado" onPointerEnter={abrir} onPointerLeave={fechar}
+      onPointerCancel={fechar} onKeyDown={e => { if (e.key === 'Escape') fechar() }}>
+      <button type="button" className="exp-place" aria-pressed={selecionado}
+        onClick={() => { fechar(); selecionar(l) }}>
+        <span className="exp-place-icon" aria-hidden="true">
+          <svg focusable="false"><use href={simboloDaCategoria(l.cat)} /></svg>
+        </span>
+        <span className="exp-place-copy"><strong>{l.nome}</strong>
+          <small>{CATEGORIAS[l.cat]}{l.bairro && ` · ${l.bairro}`}</small></span>
+        {l.distancia != null && <span className="exp-distance">{km(l.distancia)}</span>}
+      </button>
+      {posicao && l.foto && createPortal(
+        <div className="exp-previa" style={posicao.estilo} data-lado={posicao.lado}
+          data-visivel={visivel} aria-hidden={visivel ? undefined : true} onPointerLeave={fechar}>
+          <img src={l.foto} alt={'Prévia de ' + l.nome} draggable={false}
+            onLoad={() => { if (remocao.current === null) setVisivel(true) }} onError={fechar} />
+        </div>,
+        document.body,
+      )}
+    </div>
+  )
+}
+
 export default function ExplorarMapa(){
   const [dados,setDados]=useState(()=>montarCatalogo(demonstracao,catalogo)),[demo,setDemo]=useState(true),[aviso,setAviso]=useState('')
   const [origem,setOrigem]=useState(null),[alvo,setAlvo]=useState(null),[ajuste,setAjuste]=useState(0),[cat,setCat]=useState('todos'),[busca,setBusca]=useState(''),[id,setId]=useState(null),[gps,setGps]=useState(false),[erro,setErro]=useState('')
@@ -119,15 +208,7 @@ export default function ExplorarMapa(){
   const marcadores = useMemo(() => pontos.map(l => marcador(l, l.id === id)), [pontos, id])
 
   function lista(locais) {
-    return locais.map(l => <button key={l.id} type="button" className="exp-place"
-      aria-pressed={id === l.id} onClick={() => selecionar(l)}>
-      <span className="exp-place-icon" aria-hidden="true">
-        <svg focusable="false"><use href={simboloDaCategoria(l.cat)} /></svg>
-      </span>
-      <span className="exp-place-copy"><strong>{l.nome}</strong>
-        <small>{CATEGORIAS[l.cat]}{l.bairro && ` · ${l.bairro}`}</small></span>
-      {l.distancia != null && <span className="exp-distance">{km(l.distancia)}</span>}
-    </button>)
+    return locais.map(l => <ResultadoLocal key={l.id} local={l} selecionado={id === l.id} selecionar={selecionar} />)
   }
   return <section className="exp-page" aria-label="Explorar pontos de interesse">
     <div className="exp-toolbar">

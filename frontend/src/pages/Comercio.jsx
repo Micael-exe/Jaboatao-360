@@ -47,9 +47,9 @@ export default function Comercio() {
   return (
     <PaginaGuia pagina="comercio" titulo="Comércio local"
       descricao="Descubra estabelecimentos e experiências perto dos atrativos de Jaboatão.">
-      <div className="notice">
+      <p className="notice">
         Dados demonstrativos — os estabelecimentos exibidos são fictícios (MVP acadêmico).
-      </div>
+      </p>
 
       <div className="guia-colunas">
         <section className="guia-secao guia-filtros" aria-label="Filtros do comércio">

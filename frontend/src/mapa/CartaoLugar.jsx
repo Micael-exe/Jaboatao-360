@@ -80,6 +80,16 @@ export default function CartaoLugar({ local, decidir, ilustrativa, escolhido, mo
         </article>
       </div>
     </div>
+    {mostrarDica && !saida && (
+      <div id="roteiro-dica-gesto" className="map-ajuda map-swipe-help">
+        <span>Arraste à esquerda para pular
+          <svg aria-hidden="true" viewBox="0 0 36 16"><path d="M34 8H2m7-6L2 8l7 6" /></svg>
+        </span>
+        <span>Arraste à direita para visitar
+          <svg aria-hidden="true" viewBox="0 0 36 16"><path d="M2 8h32m-7-6 7 6-7 6" /></svg>
+        </span>
+      </div>
+    )}
     <div className="map-acoes duplas map-swipe-actions">
       <button className="map-sec map-swipe-choice skip" disabled={Boolean(saida)} onClick={() => escolher(false)}>
         <span className="map-swipe-symbol" aria-hidden="true">×</span><span>Pular</span>
@@ -88,8 +98,6 @@ export default function CartaoLugar({ local, decidir, ilustrativa, escolhido, mo
         <span className="map-swipe-symbol" aria-hidden="true">✓</span><span>Quero visitar</span>
       </button>
     </div>
-    {mostrarDica && !saida && <p id="roteiro-dica-gesto" className="map-ajuda map-swipe-help">
-      Arraste a imagem para a esquerda para pular ou para a direita para visitar.
-    </p>}
+
   </div>
 }

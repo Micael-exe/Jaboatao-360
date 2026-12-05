@@ -91,9 +91,9 @@ export default function Roteiros() {
   return (
     <PaginaGuia pagina="roteiros" titulo="Planejamento de roteiros"
       descricao="Escolha as paradas, organize os horários e salve seu passeio por Jaboatão.">
-      <div className="notice">
+      <p className="notice">
         Seus roteiros e o rascunho ficam salvos na sua conta.
-      </div>
+      </p>
 
       {manual ? <>
       <div className="route-back"><button type="button" onClick={() => setParametros({}, { replace: true })}>← Escolher outro modo de roteiro</button></div>
