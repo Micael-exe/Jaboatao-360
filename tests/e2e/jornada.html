@@ -25,6 +25,22 @@ async function clicar(texto) {
 async function pagina(path, seletor) {
   await esperar(() => frame.contentWindow.location.pathname === path && doc().querySelector(seletor), 'Página '+path+' '+seletor)
 }
+async function navegar(rota) {
+  const link = await esperar(() => doc().querySelector('.nav-menu a[href="' + rota + '"]'), 'link ' + rota)
+  link.click()
+  await pagina(rota, 'main')
+  await esperar(() => frame.contentWindow.scrollY === 0, 'início de ' + rota)
+}
+
+function estiloAviso() {
+  const aviso = doc().querySelector('main .notice')
+  const calcular = pseudo => frame.contentWindow.getComputedStyle(aviso, pseudo)
+  const texto = calcular(null)
+  const ponto = calcular('::before')
+  return JSON.stringify([texto.fontFamily, texto.fontSize, texto.fontWeight, texto.lineHeight,
+    texto.color, texto.backgroundColor, texto.borderTopColor, texto.borderTopWidth,
+    texto.borderRadius, texto.padding, ponto.backgroundColor, ponto.boxShadow])
+}
 const rotulos = {}
 function verificarRotulos(tela) {
   const campos = [...doc().querySelectorAll('form input:not([type="checkbox"])')]
@@ -85,7 +101,13 @@ try {
   await clicar('Alterar senha')
   await esperar(() => doc().body.textContent.includes('Senha alterada.'), 'confirmação da troca de senha')
   etapas.push('foto e senha alteradas')
-  frame.src = '/roteiros'
+  const avisoPerfil = estiloAviso()
+  frame.contentWindow.scrollTo({ top: doc().body.scrollHeight, behavior: 'instant' })
+  await navegar('/comercio')
+  if (estiloAviso() !== avisoPerfil) throw Error('Estilo do aviso de Comércio')
+  frame.contentWindow.scrollTo({ top: doc().body.scrollHeight, behavior: 'instant' })
+  await navegar('/roteiros')
+  if (estiloAviso() !== avisoPerfil) throw Error('Estilo do aviso de Roteiros')
   await pagina('/roteiros', '.route-manual')
   doc().querySelector('.route-manual').click()
   await preencher('input[placeholder="Nome do roteiro"]', nome)

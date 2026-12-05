@@ -58,7 +58,7 @@ describe('Tela de Cadastro', () => {
     await user.type(screen.getByLabelText('Confirmar senha'), 'Segredo1!')
     await user.click(screen.getByRole('button', { name: 'Criar conta' }))
 
-    expect(screen.getByRole('heading', { name: 'Tela de perfil' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Tela de perfil' })).toBeInTheDocument()
     expect(fetch).toHaveBeenCalledWith('/api/cadastro', expect.objectContaining({
       method: 'POST', body: expect.stringContaining('maria@exemplo.com'),
     }))

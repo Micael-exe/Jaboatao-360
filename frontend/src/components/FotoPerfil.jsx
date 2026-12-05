@@ -33,7 +33,7 @@ export default function FotoPerfil({ foto }) {
           if (arquivo) salvar(arquivo)
         }} />
       <small id="perfil-foto-ajuda">JPG, PNG ou WebP de até 8 MiB. O recorte central é salvo automaticamente.</small>
-      {foto && <button type="button" className="perfil-remover" disabled={ocupado} onClick={() => salvar(null)}>Remover foto</button>}
+      {foto && <button type="button" className="home-btn perfil-btn-perigo" disabled={ocupado} onClick={() => salvar(null)}>Remover foto</button>}
       <p role="status">{ocupado ? 'Salvando foto…' : aviso}</p>
     </div>
   )

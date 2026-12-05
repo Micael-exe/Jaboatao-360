@@ -1336,3 +1336,23 @@ Ao rolar, a barra usa a cor correspondente à seção e ao tema ativo. No modo c
 1. Aplique os arquivos na raiz da instalação que já inclui foto de perfil, troca de senha e tema escuro. Esta atualização usa o mesmo esquema MySQL da seção 23. Reinicie o frontend ou gere novamente o build para publicar.
 2. Em `frontend/`, execute `npm run lint`, `npm test` e `npm run build`. As suítes verificam a hierarquia de Conta, controles e campos por seção, os pontos de entrada em Mapa e Roteiros, o editor manual, os roteiros prontos e a dica em cliques, teclado e gestos nas duas direções.
 3. Com o MySQL de teste da seção 20.7 e o build do frontend, execute `npm run test:e2e` em `backend/`. A jornada usa o atalho Segurança, verifica a cor calculada da barra nos dois temas após rolar e abre o editor manual antes de salvar o roteiro.
+
+## 25. Saudação do perfil, navegação e prévias no guia
+
+| Tela | Comportamento |
+|---|---|
+| Perfil | Ao entrar em **Perfil**, o título escreve “Olá, [nome]”. A saudação completa está disponível imediatamente ao leitor de tela. Quem usa movimento reduzido vê o título completo desde o início. Categoria, cidade e e-mail continuam editáveis em **Conta → Informações**. |
+| Perfil → Conta | **Remover foto** e **Sair da conta** usam o mesmo formato e altura dos botões de salvar, com fundo vermelho. O primeiro aparece quando há uma foto. Cada ação continua em sua seção. |
+| Navegação | Trocar de página, inclusive ao voltar ou avançar pelo histórico, reposiciona a janela no topo. O controle acompanha o caminho da rota. Abas, atalhos internos e a troca de modo do editor de roteiros conservam seu próprio comportamento de foco e rolagem. |
+| Mapa | Em **Locais encontrados**, manter o mouse por um segundo sobre um resultado com foto abre a imagem na lista. É possível passar do nome para a imagem. A saída fecha a prévia e o clique continua abrindo a ficha. Os detalhes e o roteiro de conferência estão em [MAPA_INTERATIVO.md](MAPA_INTERATIVO.md). |
+| Descoberta em Roteiros | Dois rótulos e duas setas orientam o primeiro gesto. A seta esquerda indica pular e a direita indica visitar. Só as setas pulsam. A primeira decisão confirmada por botão, teclado ou arrasto dispensa as duas. |
+| Avisos de página | Roteiros, Comércio e Perfil usam a classe compartilhada `notice` de `frontend/src/index.css`. Ela define fonte, espaçamento, cor, borda arredondada e ponto decorativo. O ajuste de borda do tema escuro também é compartilhado. |
+
+### 25.1 Como conferir
+
+1. A partir de uma página rolada, abra **Perfil** pelo menu. Confira a posição inicial e a saudação. Use o atalho **Segurança**, vá a **Comércio** e retorne ao perfil para repetir a animação.
+2. Em **Mapa**, passe rapidamente por um resultado com foto e depois mantenha o mouse sobre ele por um segundo. Passe para a foto e depois saia dela. Repita sobre um marcador para conferir o comportamento próprio da lista.
+3. Em **Roteiros → Descobrir lugares e montar roteiro**, selecione um interesse e abra os cartões. Verifique as setas e seus rótulos. Um arrasto cancelado mantém a orientação. Uma escolha confirmada a dispensa.
+4. Em `frontend/`, execute `npm run lint`, `npm test` e `npm run build`. A suíte cobre a prévia com temporização controlada, navegação, saudação, botões e orientação dos cartões. Depois do build, com o MySQL de teste configurado, rode `npm run test:e2e` em `backend/` para conferir também a rolagem entre páginas e comparar os estilos calculados dos três avisos no navegador.
+
+Para aplicar a atualização em uma instalação da versão anterior, substitua os arquivos na raiz e reinicie o frontend. A estrutura do banco de dados permanece na migração da seção 23.

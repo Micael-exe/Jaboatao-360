@@ -87,8 +87,11 @@ it.each([
   ['arrasto à esquerda', 'esquerda', false],
 ])('oculta a orientação após %s', async (_, acao, visita) => {
   const pessoa = await inicio()
-  const dica = /Arraste a imagem para a esquerda/
+  const dica = /Arraste à esquerda para pular/
+  const visitaDica = /Arraste à direita para visitar/
   expect(screen.getByText(dica)).toBeVisible()
+  expect(screen.getByText(visitaDica)).toBeVisible()
+  expect(document.querySelectorAll('#roteiro-dica-gesto svg')).toHaveLength(2)
   const cartao = screen.getByRole('article')
   if (acao === 'tecla') fireEvent.keyDown(cartao, { key: 'ArrowRight' })
   else if (acao === 'direita' || acao === 'esquerda') {
@@ -103,5 +106,6 @@ it.each([
   } else await pessoa.click(screen.getByRole('button', { name: visita ? 'Quero visitar' : 'Pular' }))
   await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1 de 3 vistos'))
   expect(screen.queryByText(dica)).not.toBeInTheDocument()
+  expect(screen.queryByText(visitaDica)).not.toBeInTheDocument()
   expect(screen.getByRole('status')).toHaveTextContent(visita ? '1 lugar na seleção' : '0 lugares na seleção')
 })

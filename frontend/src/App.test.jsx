@@ -23,7 +23,37 @@ describe('Rotas protegidas', () => {
     window.history.pushState({}, '', '/perfil')
     render(<App />)
     expect(window.location.pathname).toBe('/perfil')
-    expect(screen.getByRole('heading', { level: 1, name: 'Ana' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Olá, Ana' })).toBeInTheDocument()
+  })
+
+  it('volta ao topo ao trocar de página e recria a saudação ao retornar ao Perfil', async () => {
+    const user = userEvent.setup()
+    simularConta({ nome: 'Ana' })
+    window.history.pushState({}, '', '/perfil')
+    render(<App />)
+    const primeiro = screen.getByRole('heading', { name: 'Olá, Ana' })
+    window.scrollTo.mockClear()
+    await user.click(screen.getByRole('button', { name: 'Preferências' }))
+    expect(window.scrollTo).not.toHaveBeenCalled()
+    const topo = { top: 0, left: 0, behavior: 'instant' }
+    await user.click(screen.getAllByRole('link', { name: 'Sobre' })[0])
+    expect(window.scrollTo).toHaveBeenLastCalledWith(topo)
+    window.scrollTo.mockClear()
+    await user.click(screen.getAllByRole('link', { name: 'Perfil' })[0])
+    expect(window.scrollTo).toHaveBeenLastCalledWith(topo)
+    expect(screen.getByRole('heading', { name: 'Olá, Ana' })).not.toBe(primeiro)
+  })
+
+  it('usa o mesmo estilo de aviso em Perfil, Roteiros e Comércio', async () => {
+    const user = userEvent.setup()
+    simularConta({ nome: 'Ana' })
+    window.history.pushState({}, '', '/perfil')
+    render(<App />)
+    expect(screen.getByText(/Seus dados, preferências e visitas/)).toHaveClass('notice')
+    await user.click(screen.getAllByRole('link', { name: 'Roteiros' })[0])
+    expect(screen.getByText(/Seus roteiros e o rascunho/)).toHaveClass('notice')
+    await user.click(screen.getAllByRole('link', { name: 'Comércio' })[0])
+    expect(screen.getByText(/Dados demonstrativos/)).toHaveClass('notice')
   })
 
   it('sai pelo perfil, oculta os links restritos e preserva os dados locais', async () => {

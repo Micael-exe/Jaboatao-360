@@ -1,5 +1,5 @@
-import { simularConta } from '../test/conta'
-import { snapshot } from '../data/banco'
+import { exemplo, simularConta } from '../test/conta'
+import { receberConta, snapshot } from '../data/banco'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
@@ -18,7 +18,11 @@ beforeEach(() => simularConta())
 describe('Tela de Perfil', () => {
   it('mostra os dados iniciais e o resumo', () => {
     renderPerfil()
-    expect(screen.getByRole('heading', { name: 'Visitante Jaboatão' })).toBeInTheDocument()
+    const topo = screen.getByRole('region', { name: 'Olá, Visitante Jaboatão' })
+    const titulo = within(topo).getByRole('heading', { level: 1, name: 'Olá, Visitante Jaboatão' })
+    expect(titulo).toHaveTextContent('Olá, Visitante Jaboatão')
+    expect(topo).not.toHaveTextContent(/Turista|Recife|ana@exemplo.com/)
+    expect(screen.getByLabelText('E-mail')).toHaveValue('ana@exemplo.com')
     expect(screen.getByText('Roteiros salvos')).toBeInTheDocument()
   })
 
@@ -31,7 +35,7 @@ describe('Tela de Perfil', () => {
     await user.click(screen.getByRole('button', { name: 'Salvar alterações' }))
 
     expect(screen.getByText(/Dados atualizados/)).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Maria' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Olá, Maria' })).toBeInTheDocument()
     expect(snapshot().dados.conta.nome).toBe('Maria')
   })
 
@@ -42,6 +46,21 @@ describe('Tela de Perfil', () => {
     await user.click(screen.getByRole('button', { name: 'Cor do avatar: Sol' }))
     expect(snapshot().dados.conta.cidade).toBe('Recife')
     expect(snapshot().dados.conta.avatar).toBe('sol')
+  })
+
+  it('usa o mesmo formato de botão nas ações da conta e permite remover a foto', async () => {
+    const conta = exemplo()
+    conta.dados.fotoPerfil = 'data:image/jpeg;base64,AA=='
+    receberConta(conta)
+    renderPerfil()
+    for (const nome of ['Remover foto', 'Sair da conta']) {
+      expect(screen.getByRole('button', { name: nome })).toHaveClass('home-btn', 'perfil-btn-perigo')
+    }
+    expect(screen.getByRole('button', { name: 'Salvar alterações' })).toHaveClass('home-btn')
+    expect(screen.getByRole('button', { name: 'Alterar senha' })).toHaveClass('home-btn')
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Remover foto' }))
+    expect(await screen.findByText('Foto removida.')).toBeVisible()
+    expect(snapshot().dados.fotoPerfil).toBeNull()
   })
 
   it('explica por que um arquivo incompatível foi recusado', async () => {

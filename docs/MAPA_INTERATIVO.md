@@ -72,7 +72,7 @@ Se nenhum lugar atender às respostas, o mapa manterá as escolhas e oferecerá 
 
 ## 2. Escolher pelas fotos e decidir quando parar
 
-No primeiro cartão, a dica indica as direções do gesto. Um arrasto horizontal confirmado, as setas do teclado ou os botões **Pular** e **Quero visitar** dispensam a dica. Um gesto cancelado mantém a orientação. Ao rever cartões do mesmo passeio, a dica continua dispensada. Iniciar uma nova descoberta volta a exibi-la.
+No primeiro cartão, duas setas cinza apontam para os lados, com um rótulo acima de cada seta. A esquerda indica pular e a direita indica visitar. As setas pulsam lentamente e ficam estáticas quando a pessoa prefere movimento reduzido. Um arrasto horizontal confirmado, as setas do teclado ou os botões **Pular** e **Quero visitar** dispensam a dica. Um gesto cancelado mantém a orientação. Ao rever cartões do mesmo passeio, a dica continua dispensada. Iniciar uma nova descoberta volta a exibi-la.
 
 
 Cada cartão representará **um lugar**. A foto de destaque será a que a equipe pré-selecionou para aquele local. O nome e o tema ficarão visíveis junto à imagem para a pessoa saber o que está escolhendo. Mesmo que o local tenha várias fotos na API, um gesto registrará uma única decisão sobre o lugar.
@@ -164,7 +164,7 @@ Na versão 1.9, o resultado do mapa passou a poder ser salvo na conta e reaberto
  
 ## Evidência de qualidade do planejamento
 
-Os casos CT-09 e CT-10 em `tests/unit/planejamento.test.mjs` verificam a visita que termina um minuto antes, no minuto exato ou um minuto após o fechamento, além de turnos noturnos e paradas sem duplicação. A suíte de cobertura mede `planejar.js` e `horarios.js` junto dos demais serviços centrais. Os cenários da exploração estão em `frontend/src/pages/Mapa.test.jsx`. O fluxo guiado está em `frontend/src/mapa/DescobrirRoteiro.jsx` e os testes de interface em `frontend/src/pages/RoteirosDescoberta.test.jsx`. Consulte a [seção 21 da documentação](DOCUMENTACAO.md#21-entrega-de-engenharia-de-requisitos-testes-e-qualidade) e a [medição por módulo](evidencias/medicao.json).
+Os casos CT-09 e CT-10 em `tests/unit/planejamento.test.mjs` verificam a visita que termina um minuto antes, no minuto exato ou um minuto após o fechamento, além de turnos noturnos e paradas sem duplicação. A suíte de cobertura mede `planejar.js` e `horarios.js` junto dos demais serviços centrais. A suíte de prévia de imagem em `frontend/src/mapa/ExplorarMapa.test.jsx` usa um relógio simulado para verificar o intervalo de 1.000 ms, a saída, os filtros e os marcadores. Os cenários da exploração estão em `frontend/src/pages/Mapa.test.jsx`. O fluxo guiado está em `frontend/src/mapa/DescobrirRoteiro.jsx` e os testes de interface em `frontend/src/pages/RoteirosDescoberta.test.jsx`. Consulte a [seção 21 da documentação](DOCUMENTACAO.md#21-entrega-de-engenharia-de-requisitos-testes-e-qualidade) e a [medição por módulo](evidencias/medicao.json).
 
 ## Exploração em lista e mapa
 
@@ -173,7 +173,7 @@ O cabeçalho de `/mapa` usa a foto da Home. A exploração abre diretamente. A b
 | Elemento | Apresentação e uso |
 |---|---|
 | Marcadores | Cada local com coordenadas recebe um ícone de sua categoria em verde-maré (`--h-verde`, `#12665d`). A lista usa o mesmo desenho junto ao nome, inclusive nos resultados sem coordenadas. O ícone acompanha a categoria do local quando os filtros ou a ordenação mudam. O marcador do local selecionado ganha fundo verde-escuro. |
-| Lista e ficha | A lista mostra nome, categoria, bairro e distância quando disponíveis. A seleção pela lista leva o foco ao título da ficha. Selecionar um marcador abre seu balão e a mesma ficha. Os locais sem coordenadas continuam disponíveis em um grupo próprio. |
+| Lista e ficha | A lista mostra nome, categoria, bairro e distância quando disponíveis. Após um segundo com o mouse sobre um resultado em **Locais encontrados**, a foto do catálogo aparece logo abaixo dele. A pessoa pode mover o mouse do nome para a imagem. Sair da imagem ou do item fecha a prévia imediatamente. Passar rapidamente pela lista cancela a espera. Entradas sem foto e imagens que falham ao carregar continuam disponíveis para seleção. O toque e os marcadores do mapa abrem a ficha pelo clique. A seleção pela lista leva o foco ao título da ficha. Selecionar um marcador abre seu balão e a mesma ficha. Os locais sem coordenadas continuam disponíveis em um grupo próprio. |
 | Partida e trajeto | O marcador circular azul identifica a partida. O controle **Enquadrar todos os pontos** fica sobre o mapa. A ficha permite escolher a partida, traçar ou remover a rota e consultar as estimativas de distância e tempo. |
 | Planejamento | A página **Roteiros** reúne a descoberta por interesses, a montagem manual e os roteiros prontos. Nos cartões do passeio personalizado, os botões **Pular** e **Quero visitar** acompanham o gesto de deslizar e as setas do teclado. No roteiro calculado, os números continuam indicando a ordem das visitas. |
 
