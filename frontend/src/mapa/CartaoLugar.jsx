@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-export default function CartaoLugar({ local, decidir, ilustrativa, escolhido }) {
+export default function CartaoLugar({ local, decidir, ilustrativa, escolhido, mostrarDica }) {
   const gesto = useRef(null)
   const bloqueado = useRef(false)
   const timer = useRef(null)
@@ -45,6 +45,7 @@ export default function CartaoLugar({ local, decidir, ilustrativa, escolhido }) 
       <div className="map-swipe-entry">
         <article className={`map-cartao map-swipe-card${arrastando ? ' is-dragging' : ''}${saida ? ` is-${saida}` : ''}`}
           style={{ '--swipe-x': `${arrasto}px`, '--swipe-angle': `${arrasto / 17}deg` }}
+          aria-describedby={mostrarDica && !saida ? 'roteiro-dica-gesto' : undefined}
           tabIndex={0} aria-label={`${local.nome}. Setas esquerda e direita para pular ou visitar.`}
           onKeyDown={e => {
             if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
@@ -87,6 +88,8 @@ export default function CartaoLugar({ local, decidir, ilustrativa, escolhido }) 
         <span className="map-swipe-symbol" aria-hidden="true">✓</span><span>Quero visitar</span>
       </button>
     </div>
-    <p className="map-ajuda map-swipe-help">Deslize para a esquerda para pular ou para a direita para visitar.</p>
+    {mostrarDica && !saida && <p id="roteiro-dica-gesto" className="map-ajuda map-swipe-help">
+      Arraste a imagem para a esquerda para pular ou para a direita para visitar.
+    </p>}
   </div>
 }

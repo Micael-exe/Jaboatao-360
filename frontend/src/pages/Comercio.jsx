@@ -127,7 +127,7 @@ export default function Comercio() {
                 {rascunho.paradas.length === 1 ? 'parada' : 'paradas'}.
               </p>
               <Link
-                to="/roteiros"
+                to="/roteiros?modo=manual"
                 className="btn"
               >
                 Ver roteiro

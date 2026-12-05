@@ -5,10 +5,6 @@
 .guia--mapa .guia-cabecalho p { max-width: 54ch; font-size: 1rem; }
 .guia--mapa .guia-corpo { padding-top: 0; }
 .exp-page { color: var(--h-titulo); }
-.exp-mode { display: flex; gap: clamp(.8rem, 3vw, 2.5rem); border-bottom: 1px solid var(--h-borda); }
-.exp-mode button { border-bottom: 3px solid transparent; min-height: 3.5rem; padding: .75rem 0; text-align: left; font-size: .95rem; color: var(--h-texto); cursor: pointer; }
-.exp-mode button[aria-pressed=true] { border-color: var(--h-verde); color: var(--h-mare); font-weight: 700; }
-.exp-mode button:hover, .exp-reset:hover { color: var(--h-verde); }
 .exp-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin: 1.25rem 0 .6rem; }
 .exp-search { flex: 1 1 19rem; position: relative; }
 .exp-search input { width: 100%; min-height: 46px; padding: .55rem 1rem .55rem 2.8rem; background: white; border: 1px solid var(--h-borda); border-radius: .6rem; color: var(--h-titulo); }
@@ -16,6 +12,7 @@
 .exp-search::before { left: 1rem; top: calc(50% - 8px); width: 13px; height: 13px; border: 1.7px solid var(--h-verde); border-radius: 50%; }
 .exp-search::after { left: calc(1rem + 11px); top: calc(50% + 4px); width: 7px; height: 2px; background: var(--h-verde); transform: rotate(45deg); }
 .exp-reset, .exp-locate, .exp-center, .exp-route-primary, .exp-route-secondary { min-height: 44px; cursor: pointer; font-size: .875rem; font-weight: 600; }
+.exp-reset:hover { color: var(--h-verde); }
 .exp-reset { text-decoration: underline; text-underline-offset: .2em; color: var(--h-texto); }
 .exp-locate, .exp-route-primary { background: var(--h-mare); color: white; padding: .6rem 1rem; border-radius: .5rem; }
 .exp-locate:hover, .exp-route-primary:hover { background: var(--h-verde); }

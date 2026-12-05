@@ -1,5 +1,7 @@
 import PaginaGuia from '../components/PaginaGuia'
-import { useState } from 'react'
+import DescobrirRoteiro from '../mapa/DescobrirRoteiro'
+import { useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { aguardarGravacao } from '../data/banco'
 import useDadosConta from '../hooks/useLocalStorage'
 import { catalogo, buscarItem } from '../data/dados'
@@ -12,6 +14,14 @@ const novoId = () => `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
 export default function Roteiros() {
   const [rascunho, setRascunho] = useDadosConta('j360_rascunho', rascunhoVazio)
   const [salvos, setSalvos] = useDadosConta('j360_roteiros', [])
+  const [parametros, setParametros] = useSearchParams()
+  const manual = parametros.get('modo') === 'manual'
+  const tituloEditor = useRef(null)
+  const tituloCatalogo = useRef(null)
+  function abrirManual(destino) {
+    setParametros({ modo: 'manual' }, { replace: true })
+    requestAnimationFrame(() => destino.current?.focus())
+  }
   const [filtro, setFiltro] = useState('Todos')
   const [mensagem, setMensagem] = useState('')
 
@@ -64,7 +74,7 @@ export default function Roteiros() {
 
   const editar = (roteiro) => {
     setRascunho(roteiro)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    abrirManual(tituloEditor)
   }
 
   const duplicar = (roteiro) =>
@@ -85,10 +95,12 @@ export default function Roteiros() {
         Seus roteiros e o rascunho ficam salvos na sua conta.
       </div>
 
+      {manual ? <>
+      <div className="route-back"><button type="button" onClick={() => setParametros({}, { replace: true })}>← Escolher outro modo de roteiro</button></div>
       <div className="guia-colunas">
         {/* Catálogo */}
         <section className="guia-secao">
-          <h2 className="text-xl font-bold text-gray-800 mb-3">Escolha as paradas</h2>
+          <h2 ref={tituloCatalogo} tabIndex={-1} className="text-xl font-bold text-gray-800 mb-3 roteiro-editor-titulo">Escolha as paradas</h2>
           <div className="guia-opcoes mb-4">
             {filtros.map((f) => (
               <button
@@ -128,7 +140,7 @@ export default function Roteiros() {
         {/* Editor */}
         <section className="guia-secao">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xl font-bold text-gray-800">
+            <h2 ref={tituloEditor} tabIndex={-1} className="text-xl font-bold text-gray-800 roteiro-editor-titulo">
               {rascunho.id ? 'Editando roteiro' : 'Novo roteiro'}
             </h2>
             {rascunho.id && (
@@ -161,7 +173,7 @@ export default function Roteiros() {
               Nenhuma parada ainda. Adicione itens da lista ao lado.
             </div>
           ) : (
-            <ol className="space-y-2 mb-4">
+            <ol className="space-y-2 mb-4" aria-label="Paradas do rascunho">
               {rascunho.paradas.map((p, i) => {
                 const item = p.nomeMapa ? { nome: p.nomeMapa } : buscarItem(p.ref)
                 if (!item) return null
@@ -231,6 +243,8 @@ export default function Roteiros() {
           </div>
         </section>
       </div>
+
+      </> : <DescobrirRoteiro onManual={() => abrirManual(tituloCatalogo)} />}
 
       {/* Salvos */}
       <section className="guia-salvos">

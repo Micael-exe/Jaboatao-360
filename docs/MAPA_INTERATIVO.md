@@ -1,12 +1,12 @@
 # Mapa interativo do Jaboatão 360
 
-Na tela `/mapa`, a pessoa filtra os interesses com **Sim** ou **Não**, escolhe lugares pelas fotos e define a partida pelo GPS ou por um ponto no mapa. O roteiro mostra o trajeto de carro pelas ruas, as paradas numeradas e os horários sugeridos. Se uma visita inteira não couber no horário de funcionamento, o lugar aparece fora do trajeto com o motivo.
+Em **Roteiros → Descobrir lugares e montar roteiro**, a pessoa filtra os interesses com **Sim** ou **Não**, escolhe lugares pelas fotos e define a partida pelo GPS ou por um ponto no mapa. O roteiro mostra o trajeto de carro pelas ruas, as paradas numeradas e os horários sugeridos. Se uma visita inteira não couber no horário de funcionamento, o lugar aparece fora do trajeto com o motivo.
 
 ## Como executar a demonstração
 
 Prepare o MySQL, aplique as migrações e inicie a API e o frontend seguindo os [primeiros passos do README](../README.md#primeiros-passos). Entre com uma conta cadastrada para acessar o mapa.
 
-Abra o endereço indicado pelo Vite e acesse `/mapa`. Com `VITE_MAPA_LOCAIS_URL` em branco, o aplicativo usa o catálogo de demonstração incluído no projeto. A rede neural também já acompanha o código e roda no navegador. A conexão com a internet permite carregar as fotos externas, o mapa do OpenStreetMap e as rotas do OSRM.
+Abra o endereço indicado pelo Vite e acesse **Roteiros → Descobrir lugares e montar roteiro** para o planejamento ou **Mapa** para explorar a cidade. Com `VITE_MAPA_LOCAIS_URL` em branco, o aplicativo usa o catálogo de demonstração incluído no projeto. A rede neural também já acompanha o código e roda no navegador. A conexão com a internet permite carregar as fotos externas, o mapa do OpenStreetMap e as rotas do OSRM.
 
 Para conferir o fluxo durante o dia, marque **Sim** em **Praias**, clique em **Ver lugares** e escolha duas fotos com **Quero visitar**. Clique em **Montar roteiro**, selecione **Escolher no mapa**, marque um ponto próximo às praias e clique em **Gerar roteiro**. O mapa e a lista devem mostrar a mesma ordem. Para usar o GPS, abra o site em HTTPS ou em `localhost` e permita o acesso à localização.
 
@@ -71,6 +71,9 @@ Cada categoria corresponderá a uma tag no back-end. A resposta em **Outros** va
 Se nenhum lugar atender às respostas, o mapa manterá as escolhas e oferecerá **Alterar interesses**. Se a API falhar, a tela oferecerá **Tentar novamente** com as mesmas respostas.
 
 ## 2. Escolher pelas fotos e decidir quando parar
+
+No primeiro cartão, a dica indica as direções do gesto. Um arrasto horizontal confirmado, as setas do teclado ou os botões **Pular** e **Quero visitar** dispensam a dica. Um gesto cancelado mantém a orientação. Ao rever cartões do mesmo passeio, a dica continua dispensada. Iniciar uma nova descoberta volta a exibi-la.
+
 
 Cada cartão representará **um lugar**. A foto de destaque será a que a equipe pré-selecionou para aquele local. O nome e o tema ficarão visíveis junto à imagem para a pessoa saber o que está escolhendo. Mesmo que o local tenha várias fotos na API, um gesto registrará uma única decisão sobre o lugar.
 
@@ -161,18 +164,18 @@ Na versão 1.9, o resultado do mapa passou a poder ser salvo na conta e reaberto
  
 ## Evidência de qualidade do planejamento
 
-Os casos CT-09 e CT-10 em `tests/unit/planejamento.test.mjs` verificam a visita que termina um minuto antes, no minuto exato ou um minuto após o fechamento, além de turnos noturnos e paradas sem duplicação. A suíte de cobertura mede `planejar.js` e `horarios.js` junto dos demais serviços centrais. Os cenários das telas continuam em `frontend/src/pages/Mapa.test.jsx`. Consulte a [seção 21 da documentação](DOCUMENTACAO.md#21-entrega-de-engenharia-de-requisitos-testes-e-qualidade) e a [medição por módulo](evidencias/medicao.json).
+Os casos CT-09 e CT-10 em `tests/unit/planejamento.test.mjs` verificam a visita que termina um minuto antes, no minuto exato ou um minuto após o fechamento, além de turnos noturnos e paradas sem duplicação. A suíte de cobertura mede `planejar.js` e `horarios.js` junto dos demais serviços centrais. Os cenários da exploração estão em `frontend/src/pages/Mapa.test.jsx`. O fluxo guiado está em `frontend/src/mapa/DescobrirRoteiro.jsx` e os testes de interface em `frontend/src/pages/RoteirosDescoberta.test.jsx`. Consulte a [seção 21 da documentação](DOCUMENTACAO.md#21-entrega-de-engenharia-de-requisitos-testes-e-qualidade) e a [medição por módulo](evidencias/medicao.json).
 
 ## Exploração em lista e mapa
 
-O cabeçalho de `/mapa` usa a foto da Home. Logo abaixo, uma linha verde identifica o modo ativo. A busca e os filtros de categoria aparecem antes do mapa. Em telas a partir de 850 px, a lista de locais fica à esquerda e o mapa à direita. Em larguras menores, o mapa fica acima da lista. Quando as categorias excedem a largura disponível, a faixa permite rolagem horizontal.
+O cabeçalho de `/mapa` usa a foto da Home. A exploração abre diretamente. A busca e os filtros de categoria aparecem antes do mapa. Em telas a partir de 850 px, a lista de locais fica à esquerda e o mapa à direita. Em larguras menores, o mapa fica acima da lista. Quando as categorias excedem a largura disponível, a faixa permite rolagem horizontal.
 
 | Elemento | Apresentação e uso |
 |---|---|
 | Marcadores | Cada local com coordenadas recebe um ícone de sua categoria em verde-maré (`--h-verde`, `#12665d`). A lista usa o mesmo desenho junto ao nome, inclusive nos resultados sem coordenadas. O ícone acompanha a categoria do local quando os filtros ou a ordenação mudam. O marcador do local selecionado ganha fundo verde-escuro. |
 | Lista e ficha | A lista mostra nome, categoria, bairro e distância quando disponíveis. A seleção pela lista leva o foco ao título da ficha. Selecionar um marcador abre seu balão e a mesma ficha. Os locais sem coordenadas continuam disponíveis em um grupo próprio. |
 | Partida e trajeto | O marcador circular azul identifica a partida. O controle **Enquadrar todos os pontos** fica sobre o mapa. A ficha permite escolher a partida, traçar ou remover a rota e consultar as estimativas de distância e tempo. |
-| Planejamento | As opções **Criar roteiro** e **Selecionar roteiro** usam texto. Nos cartões do passeio personalizado, os botões **Pular** e **Quero visitar** acompanham o gesto de deslizar e as setas do teclado. No roteiro calculado, os números continuam indicando a ordem das visitas. |
+| Planejamento | A página **Roteiros** reúne a descoberta por interesses, a montagem manual e os roteiros prontos. Nos cartões do passeio personalizado, os botões **Pular** e **Quero visitar** acompanham o gesto de deslizar e as setas do teclado. No roteiro calculado, os números continuam indicando a ordem das visitas. |
 
 Os símbolos ficam no arquivo local `frontend/src/mapa/icones-locais.svg`. Gastronomia usa garfo e faca, compras (shopping, comércio e artesanato) usa bolsa e hospedagem usa cama. Bar, parque, museu e patrimônio têm desenhos próprios. Praia usa guarda-sol, aventura usa vela e demais locais usam um pino. Ao selecionar um local, o símbolo fica branco sobre o verde-escuro para manter o contraste. O frontend carrega os ícones junto com a aplicação.
 
@@ -185,7 +188,7 @@ Os estilos de exploração ficam em `frontend/src/mapa/ExplorarMapa.css`, os da 
 1. Abra **Mapa**, filtre por **Praias** e compare o guarda-sol da lista com o do mapa. Confira também o garfo e a faca em **Gastronomia**, a bolsa em **Shoppings** e a cama em **Hospedagem**. Abra um lugar pela lista e outro pelo marcador.
 2. Na ficha de um local, marque a partida no mapa e trace o percurso. Confira a estimativa, remova a rota e use **Ver todos os locais** para restaurar os filtros.
 3. No celular, percorra as categorias e confira o mapa acima dos resultados. No computador, role a lista ao lado do mapa.
-4. Em **Descobrir lugares e montar roteiro**, abra um roteiro sugerido. Volte e crie um personalizado para conferir a seleção por cartões, a partida, o resultado e a opção de salvar.
+4. Em **Roteiros → Ver roteiros prontos**, abra um roteiro sugerido. Volte e escolha **Descobrir lugares e montar roteiro** para conferir a seleção por cartões, a partida, o resultado e a opção de salvar.
 
 **Verificação do redesign anterior.** O frontend passou no lint e nos 92 testes. O build de produção terminou com aviso de tamanho do pacote principal. No Edge, em janelas de 1380 × 900 e 390 × 844 px, foram conferidos a disposição da lista, a numeração, a busca sem resultados, os filtros, a seleção pelo marcador e pela lista, as opções de partida e o roteiro temático. A sessão, a posição do GPS e a resposta da rota foram simuladas. A conferência das imagens de ruas do OpenStreetMap depende de acesso ao serviço externo. O zoom continua disponível; a animação de zoom por CSS foi desligada na exploração para permitir trocar de modo durante o reenquadramento.
 

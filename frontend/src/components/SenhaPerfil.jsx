@@ -28,7 +28,6 @@ export default function SenhaPerfil() {
   }
   return (
     <form className="perfil-form perfil-bloco" onSubmit={salvar} aria-labelledby="perfil-seguranca">
-      <h3 className="perfil-h3" id="perfil-seguranca">Segurança da conta</h3>
       <p id="perfil-senha-regra" className="perfil-nota">{mensagemSenha}</p>
       <div className="perfil-campos">
         <div className="perfil-campo"><label htmlFor="senha-atual">Senha atual</label>

@@ -1271,7 +1271,7 @@ O repositório é público. A execução #75 do commit de base 31b6067 passou no
 
 ## 22. Apresentação da página Mapa
 
-Em `/mapa`, a navegação entre **Explorar no mapa** e **Descobrir lugares e montar roteiro** usa duas opções de texto. A página retoma a foto panorâmica, a tipografia e o verde-maré da Home e da Sobre. Na exploração, a lista e os marcadores usam o mesmo ícone verde para cada tipo de local. A ficha do local reúne os horários e as opções de trajeto.
+Na entrega original de apresentação do mapa, a navegação entre **Explorar no mapa** e **Descobrir lugares e montar roteiro** usava duas opções de texto. A navegação atual está na seção 24. A página retoma a foto panorâmica, a tipografia e o verde-maré da Home e da Sobre. Na exploração, a lista e os marcadores usam o mesmo ícone verde para cada tipo de local. A ficha do local reúne os horários e as opções de trajeto.
 
 A alteração está nos componentes e estilos do mapa em `frontend/src/pages/` e `frontend/src/mapa/`. A estrutura responsiva, as convenções da lista e o roteiro de conferência estão em [Mapa interativo](MAPA_INTERATIVO.md#exploração-em-lista-e-mapa).
 
@@ -1293,13 +1293,13 @@ A tabela `fotos_perfil` tem uma linha por conta que enviou uma imagem. A chave p
 
 ### 23.2 Escolher, substituir ou remover a foto
 
-Em **Perfil → Conta → Foto de perfil**, escolha um JPG, PNG ou WebP de até 8 MiB. A imagem é recortada ao centro, convertida para JPEG quadrado de até 384 × 384 pixels e salva automaticamente. Aguarde **Foto salva.** antes de fechar. Escolher outro arquivo substitui a foto. **Remover foto** volta a mostrar as iniciais. A imagem acompanha a conta em outros dispositivos.
+Em **Perfil → Conta → Aparência → Foto de perfil**, escolha um JPG, PNG ou WebP de até 8 MiB. A imagem é recortada ao centro, convertida para JPEG quadrado de até 384 × 384 pixels e salva automaticamente. Aguarde **Foto salva.** antes de fechar. Escolher outro arquivo substitui a foto. **Remover foto** volta a mostrar as iniciais. A imagem acompanha a conta em outros dispositivos.
 
 O frontend envia `alteracoes.fotoPerfil` pela rota autenticada `PATCH /api/dados`, usando o identificador da conta e a revisão já usados nas demais edições. A API confere a representação base64, os marcadores do JPEG e o limite de 160 KiB. Grava os bytes em `fotos_perfil.imagem` (MEDIUMBLOB) na mesma transação da revisão. O login e `GET /api/sessao` recuperam a foto. Enviar `null` remove a foto. Omitir esse campo preserva a imagem ao editar outros dados.
 
 ### 23.3 Alterar a senha
 
-Em **Perfil → Conta → Segurança da conta**, informe a senha atual, a nova senha e sua confirmação. A nova senha deve ser diferente da atual, ter de 6 a 256 caracteres e incluir letra maiúscula, número e caractere especial. A confirmação é conferida no formulário.
+Em **Perfil → Conta → Segurança**, informe a senha atual, a nova senha e sua confirmação. A nova senha deve ser diferente da atual, ter de 6 a 256 caracteres e incluir letra maiúscula, número e caractere especial. A confirmação é conferida no formulário.
 
 A rota autenticada `PATCH /api/senha` recebe `contaId`, `senhaAtual` e `novaSenha`. A API verifica o hash atual com scrypt e aplica a regra do cadastro. Ao confirmar a troca, produz um novo sal aleatório e substitui `contas.senha_hash` dentro de uma transação. A atualização condicional impede que duas trocas simultâneas sobrescrevam a senha uma da outra. O navegador atual continua conectado e as outras sessões são encerradas. Uma senha atual incorreta mantém a credencial anterior. O próximo login exige a nova senha.
 
@@ -1313,3 +1313,26 @@ A lua ativa o modo escuro e o sol restaura o claro na barra superior, inclusive 
 - **Banco e API** — Com o MySQL de teste configurado conforme a seção 20.7, em `backend/`, rode `npm run lint`, `npm run coverage` e `npm run build`. A integração cobre credenciais inválidas, formato e tamanho da foto, sessões e login com a nova senha.
 - **Navegador real** — Após o build do frontend, rode `npm run test:e2e` em `backend/`. A jornada seleciona um PNG de teste, aguarda sua gravação, troca a senha, salva um roteiro e sai. Verifica a recusa da senha antiga e recupera foto, roteiro e tema depois do login com a nova senha.
 
+## 24. Navegação do perfil, descoberta de lugares e tema da barra
+
+### 24.1 Perfil
+
+Em **Perfil → Conta**, o índice apresenta três links internos. **Aparência** reúne foto e cor do avatar, com gravação automática. **Informações** reúne nome, cidade, e-mail, categoria, campos específicos do negócio, **Salvar alterações** e **Sair da conta**. **Segurança** tem formulário próprio para a senha atual, a nova senha e a confirmação.
+
+Os links apontam para os títulos das seções na mesma página. Cada título tem margem de rolagem para permanecer visível sob a barra fixa. Em telas maiores, o índice acompanha a rolagem e os campos aproveitam duas colunas. No celular, os blocos acompanham a largura da tela. Ao abrir Preferências ou Histórico, os atalhos internos de Conta saem do índice. Alterar a cor do avatar preserva a edição em andamento nos campos de Informações.
+
+### 24.2 Mapa e Roteiros
+
+**Mapa** abre a exploração com lista, busca, filtros e rota até o local escolhido. Para criar um passeio, abra **Roteiros**. A primeira opção, **Descobrir lugares e montar roteiro**, abre o filtro de interesses. **Montar manualmente** abre o editor de paradas. **Ver roteiros prontos** lista as sugestões e permite reaproveitar locais já salvos. Os passeios salvos aparecem na página em todos os modos. **Editar** abre o editor manual com os dados do passeio e **Ver roteiro**, no Comércio, abre o rascunho com as paradas já adicionadas.
+
+No primeiro cartão, o aviso explica os gestos. Após confirmar uma escolha por arrasto, botão ou teclado, o aviso desaparece até iniciar outra descoberta. O [manual do mapa e do planejador](MAPA_INTERATIVO.md) descreve filtros, partida, cálculo e salvamento.
+
+### 24.3 Barra de navegação
+
+Ao rolar, a barra usa a cor correspondente à seção e ao tema ativo. No modo claro, mantém a superfície clara sobre o conteúdo. No escuro, usa verde profundo translúcido sobre o topo e a cor de fundo noturna sobre o corpo da página. Os valores são definidos por variáveis de tema na mesma regra que aplica o fundo, inclusive quando a aparência muda com a página já rolada.
+
+### 24.4 Verificação e atualização local
+
+1. Aplique os arquivos na raiz da instalação que já inclui foto de perfil, troca de senha e tema escuro. Esta atualização usa o mesmo esquema MySQL da seção 23. Reinicie o frontend ou gere novamente o build para publicar.
+2. Em `frontend/`, execute `npm run lint`, `npm test` e `npm run build`. As suítes verificam a hierarquia de Conta, controles e campos por seção, os pontos de entrada em Mapa e Roteiros, o editor manual, os roteiros prontos e a dica em cliques, teclado e gestos nas duas direções.
+3. Com o MySQL de teste da seção 20.7 e o build do frontend, execute `npm run test:e2e` em `backend/`. A jornada usa o atalho Segurança, verifica a cor calculada da barra nos dois temas após rolar e abre o editor manual antes de salvar o roteiro.
