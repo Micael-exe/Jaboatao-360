@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { testarPaineis } from './paineis.mjs'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Readable } from 'node:stream'
@@ -15,9 +16,9 @@ test('contas e migrações em um esquema MySQL isolado', async t => {
   await admin.query('CREATE DATABASE '+nome+' CHARACTER SET utf8mb4 COLLATE utf8mb4_bin')
   t.after(async()=>{ await pool.end(); try { await admin.query('DROP DATABASE '+nome) } finally { await admin.end() } })
   const api=criarApi(pool, async email=>email==='recusado@example.com' ? 'invalido' : 'valido')
-  async function chamar(method,url,corpo,cookie='') {
+  async function chamar(method,url,corpo,cookie='',ip='local') {
     const req=Readable.from(corpo ? [Buffer.from(JSON.stringify(corpo))] : [])
-    Object.assign(req,{method,url,headers:{cookie,'content-type':'application/json'},socket:{remoteAddress:'local'}})
+    Object.assign(req,{method,url,headers:{cookie,'content-type':'application/json'},socket:{remoteAddress:ip}})
     const res={ status:0,headers:{},setHeader(k,v){this.headers[k]=v},writeHead(s){this.status=s},end(b){this.dados=JSON.parse(b)} }
     await api(req,res)
     return res
@@ -130,4 +131,5 @@ test('contas e migrações em um esquema MySQL isolado', async t => {
     assert.equal((await chamar('GET','/api/sessao',null,cookie)).dados,null)
     assert.equal((await chamar('PATCH','/api/dados',patch,cookie)).status,401)
   })
+  await t.test('painéis comerciais, publicação e atendimento isolado entre contas', () => testarPaineis((metodo, url, corpo, cookie) => chamar(metodo, url, corpo, cookie, 'paineis')))
 })

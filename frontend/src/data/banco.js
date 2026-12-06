@@ -13,7 +13,7 @@ export const aviso = () => mensagem
 const avisar = () => ouvintes.forEach(fn => fn())
 export function informar(texto) { mensagem = texto; avisar() }
 
-async function pedir(url, metodo = 'GET', corpo, signal) {
+export async function pedir(url, metodo = 'GET', corpo, signal) {
   const prazo = AbortSignal.timeout(30000)
   const cancelar = signal ? AbortSignal.any([signal, prazo]) : prazo
   let r

@@ -198,3 +198,14 @@ Os estilos de exploração ficam em `frontend/src/mapa/ExplorarMapa.css`, os da 
 
 O botão de lua ou sol da barra superior também controla a página Mapa. No modo escuro, filtros, campos de busca e controles usam a paleta verde-maré sobre fundos escuros. O filtro de cor da cartografia se aplica à camada de mosaicos do Leaflet. Fotografias dos locais conservam suas cores, e o marcador selecionado mantém destaque próprio. A preferência do navegador está descrita na [seção 23.4 da documentação](DOCUMENTACAO.md#234-tema-claro-e-escuro).
 
+### Zoom no planejamento por descoberta
+
+Em **Roteiros → Descobrir lugares e montar roteiro**, coloque o ponteiro sobre o mapa e use a roda do mouse para aproximar ou afastar. O mesmo controle funciona ao escolher a partida e ao consultar as paradas do roteiro gerado. Continuam disponíveis os controles de zoom do Leaflet e o reenquadramento inicial. O teste `frontend/src/mapa/MapaFolha.test.jsx` envia um evento de roda e verifica a mudança do nível de zoom.
+
+### Geração e salvamento ao acessar pelo IP do notebook
+
+Ao acessar o site por HTTP na rede local ou pelo Radmin VPN, a API do navegador `crypto.randomUUID()` pode ficar indisponível. O planejamento usava essa chamada ao exibir o resultado e novamente ao salvar cada parada. Isso podia apresentar uma falha de cálculo mesmo após o serviço de ruas responder. Agora o navegador gera os identificadores com 16 bytes de `crypto.getRandomValues()`, disponível também nesse tipo de acesso.
+
+Na consulta da matriz de tempos do OSRM, as listas de origens e destinos usam ponto e vírgula literal entre os índices. Se a consulta falhar, o usuário pode tentar novamente com a partida e os lugares já selecionados.
+
+**Como conferir.** Acesse o site pelo IP do notebook, abra **Roteiros → Descobrir lugares e montar roteiro** e escolha um local aberto com tempo para a visita. Em **Escolher no mapa**, use a roda do mouse, marque uma rua próxima e clique em **Gerar roteiro**. Confira o percurso, clique em **Salvar em Meus roteiros** e recarregue a página para conferir as paradas salvas. O cálculo pelas ruas precisa de acesso ao OSRM.

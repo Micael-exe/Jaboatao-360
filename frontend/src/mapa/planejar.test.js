@@ -88,5 +88,7 @@ describe('visitas no horário de Jaboatão', () => {
     expect(resultado.paradas.map(p => p.local.id)).toEqual(['F'])
     expect(resultado.fora[0].motivo).toMatch(/Sem trajeto/)
     expect(resultado.tracados[0][1]).toEqual([-8.17, -34.91])
+    const [urlMatriz] = fetch.mock.calls[0]
+    expect(urlMatriz).toContain('sources=0;1;2&destinations=0;1;2')
   })
 })

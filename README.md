@@ -61,7 +61,8 @@ Uma plataforma que reúne descoberta de lugares, planejamento de roteiros e vitr
 |---|---|
 | Moradores | Redescobrir a cidade e seus espaços |
 | Turistas e visitantes | Planejar passeios com praticidade |
-| Empreendedores e comerciantes | Divulgar estabelecimentos e experiências |
+| Empreendedores e comerciantes | Preparar a ficha do estabelecimento para a vitrine |
+| Empresas | Divulgar serviços e responder a perguntas dos visitantes |
 
 Na entrada e no cadastro, as categorias de acesso são **Turista** (inclui moradores), **Empreendedor** e **Empresa**.
 
@@ -96,6 +97,8 @@ O catálogo padrão contém dados demonstrativos: fotos, coordenadas, descriçõ
 | **Rotas no mapa** | Partida por GPS ou ponto escolhido no mapa, traçado de carro pelo OSRM, distância e tempo estimados pelas ruas. |
 | **Descoberta por cartões (swipe)** | Seleção de lugares com gestos, botões ou setas do teclado, animações de aprovação e descarte, barra de progresso e suporte à preferência por movimento reduzido. |
 | **Planejamento de roteiros** | Criação personalizada por interesses ou seleção de roteiros sugeridos e salvos. O planejador considera deslocamentos, horários de abertura e duração das visitas. A tela Roteiros permite editar, duplicar e excluir roteiros salvos. |
+| **Negócio** | Área do empreendedor para editar a ficha, ver a prévia e solicitar análise antes de uma eventual publicação. |
+| **Empresa** | Área da empresa para criar, editar ou pausar serviços e responder a solicitações. Turistas e moradores enviam perguntas e acompanham respostas em Comércio. |
 | **Comércio local** | Vitrine de estabelecimentos e experiências com busca, filtros por tipo e categoria, favoritos e atalho para adicionar ao roteiro. |
 | **Perfil do usuário** | Gestão de conta, preferências (interesses, ritmo, orçamento, notificações) e histórico de visitas, com resumo de atividades. No padrão visual da home e da Sobre: topo escuro com o avatar (foto da conta ou iniciais em uma cor da paleta) dentro da escala de graus, indicadores no topo e índice lateral entre Conta, Preferências e Histórico. Para empreendedores e empresas, a conta inclui o nome do negócio. |
 | **Login e cadastro** | Entrada (`/login`) e criação de conta (`/cadastro`) separadas por categoria: Turista, Empreendedor e Empresa. Cada categoria tem seu texto, seus campos e suas validações (por exemplo, CNPJ válido para empresa). A senha precisa ter 6 caracteres ou mais, com uma letra maiúscula, um número e um caractere especial. No cadastro, o servidor verifica a entregabilidade do endereço antes de criar a sessão. O servidor guarda um hash da senha com salt individual. Em Perfil → Conta → Informações, **Sair da conta** encerra a sessão. |
@@ -312,7 +315,9 @@ Recomendações: WebP, 1600 px de largura para o `hero` e 1000 px para os cards,
 | `/` | Início | Apresentação do projeto e acesso rápido |
 | `/mapa` | Mapa | Exploração livre 2D, filtros, detalhes e rota até um local. Exige login |
 | `/roteiros` | Roteiros | Descoberta por fotos, editor manual, sugestões e roteiros salvos. Exige login |
-| `/comercio` | Comércio local | Vitrine de estabelecimentos e experiências. Exige login |
+| `/comercio` | Comércio local | Vitrine compartilhada. A conta Turista também encontra atendimento das empresas e suas solicitações |
+| `/negocio` | Negócio | Ficha e prévia do estabelecimento. Exclusiva do perfil Empreendedor |
+| `/empresa` | Empresa | Serviços e solicitações recebidas. Exclusiva do perfil Empresa |
 | `/perfil` | Perfil | Conta, preferências e histórico de visitas. Exige login |
 | `/login` | Entrar | Login por categoria (Turista, Empreendedor e Empresa). Aceita `?categoria=` |
 | `/cadastro` | Cadastro | Criação de conta por categoria. Aceita `?categoria=` |
@@ -322,7 +327,7 @@ Recomendações: WebP, 1600 px de largura para o `hero` e 1000 px para os cards,
 
 ## Persistência de dados
 
-**Atualização para quem já usa o projeto.** Com o MySQL em execução, extraia os arquivos na raiz e rode `npm run migrate` em `backend/` antes de reiniciar a API com `npm start`. Em outro terminal, rode `npm run dev` em `frontend/`. A migração `003_fotos_perfil.sql` atende bancos novos e existentes. Instruções e consulta de conferência na [seção 23 da documentação](docs/DOCUMENTACAO.md#23-foto-de-perfil-senha-e-aparência).
+**Atualização para quem já usa o projeto.** Com o MySQL em execução, extraia os arquivos na raiz e rode `npm run migrate` em `backend/` antes de reiniciar a API com `npm start`. Em outro terminal, rode `npm run dev` em `frontend/`. A migração `003_fotos_perfil.sql` cria o armazenamento de fotos da conta e `004_paineis_comerciais.sql` adiciona fichas, serviços e solicitações. Veja o [manual dos painéis](docs/DOCUMENTACAO.md#26-painéis-comerciais-e-atendimento). Instruções e consulta de conferência na [seção 23 da documentação](docs/DOCUMENTACAO.md#23-foto-de-perfil-senha-e-aparência).
 
 Em **Perfil → Conta**, o índice abre atalhos para **Aparência** (foto e cor do avatar), **Informações** (dados e saída da conta) e **Segurança** (senha). O topo exibe “Olá, [nome]” com efeito de escrita. Cidade, categoria e e-mail ficam em **Informações**. Cada nova página abre no topo, e os atalhos internos levam à seção escolhida. O perfil respeita a preferência de movimento reduzido do navegador. O botão de lua ou sol na barra superior alterna o tema em todas as páginas. A preferência de aparência fica neste navegador.
 

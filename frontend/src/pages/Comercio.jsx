@@ -1,3 +1,4 @@
+import Atendimento from '../components/Atendimento'
 import PaginaGuia from '../components/PaginaGuia'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -136,6 +137,7 @@ export default function Comercio() {
           )}
         </section>
       </div>
+      <Atendimento />
     </PaginaGuia>
   )
 }

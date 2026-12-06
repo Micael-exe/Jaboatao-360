@@ -33,7 +33,7 @@ function Enquadrar({ resultado }) {
 }
 export default function MapaFolha({ origem, selecionar, resultado }) {
   return <MapContainer center={origem ? coordenadas(origem) : centro} zoom={13}
-    scrollWheelZoom={false} className="map-folha" aria-label="Mapa de Jaboatão dos Guararapes">
+    scrollWheelZoom className="map-folha" aria-label="Mapa de Jaboatão dos Guararapes">
     <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" />
     {origem && <Marker position={coordenadas(origem)} title="Ponto de partida" icon={icone()}>

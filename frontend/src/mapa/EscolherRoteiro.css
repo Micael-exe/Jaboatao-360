@@ -29,3 +29,22 @@
 @media (max-width: 650px) {
   .route-choice-grid { grid-template-columns: 1fr; gap: .75rem; }
 }
+
+/* Descoberta e montagem manual compartilham o gesto de seleção. */
+html:not([data-tema=escuro]) .route-choice-grid .route-create {
+  background: #dceee6; color: #143d34; border-color: #abcbbd;
+}
+html:not([data-tema=escuro]) .route-create > span { color: #365b50; }
+html:not([data-tema=escuro]) .route-create .route-choice-cta { color: #185846; }
+.route-choice-grid .route-choice-card { transition: transform .18s ease, background-color .18s ease; }
+@media (hover: hover) {
+  .route-choice-grid .route-choice-card:not(:disabled):hover { transform: scale(1.015); }
+  html:not([data-tema=escuro]) .route-choice-grid .route-create:not(:disabled):hover { background: #c4dfd2; }
+  .route-choice-grid .route-manual:not(:disabled):hover { background: #dee9e3; }
+  [data-tema=escuro] .route-choice-grid .route-create:not(:disabled):hover { background: #082c29; }
+  [data-tema=escuro] .route-choice-grid .route-manual:not(:disabled):hover { background: #0c1916; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-choice-grid .route-choice-card { transition: none; }
+  .route-choice-grid .route-choice-card:not(:disabled):hover { transform: none; }
+}

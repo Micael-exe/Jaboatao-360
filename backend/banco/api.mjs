@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { mensagemSenha, senhaValida } from '../../src/regras.mjs'
+import { atenderPainel } from './paineis.mjs'
 import { transacao } from './conexao.mjs'
 import { carregar, exigir, Falha, normalizarEmail, persistir, validarAlteracoes, validarConta } from './dados.mjs'
 
@@ -119,11 +120,16 @@ export function criarApi(pool,verificar,{seguro=false}={}) {
         res.setHeader('Set-Cookie',cookie('',0))
         return enviar(200,{})
       }
-      exigir(['GET /api/sessao','PATCH /api/dados','PATCH /api/senha'].includes(rota),'Recurso inexistente.',404)
+      const painel = /^(?:GET|POST) \/api\/(negocio|empresa|atendimento)$/.exec(rota)?.[1]
+      exigir(painel || ['GET /api/sessao','PATCH /api/dados','PATCH /api/senha'].includes(rota),'Recurso inexistente.',404)
       const [[sessao]]=token ? await pool.execute('SELECT conta_id FROM sessoes WHERE token_hash=? AND expira_em>?',[resumir(token),Date.now()]) : [[]]
       if (rota==='GET /api/sessao') return enviar(200,sessao ? await transacao(pool,cx=>carregar(cx,sessao.conta_id)) : null)
       exigir(sessao,'Entre novamente na sua conta.',401)
       const id=sessao.conta_id
+      if (painel) {
+        if (mutacao) exigir(v.contaId===id,'A conta ativa mudou. Reabra a página.',409)
+        return enviar(200, await transacao(pool,cx => atenderPainel(cx,id,painel,req.method,v)))
+      }
       exigir(v.contaId===id,'A conta ativa mudou. Reabra a página.',409)
       if (rota === 'PATCH /api/senha') {
         exigir(typeof v.senhaAtual === 'string' && v.senhaAtual.length > 0 && v.senhaAtual.length <= 256, 'Informe a senha atual.')

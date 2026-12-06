@@ -9,7 +9,9 @@ function emMinutos(segundos) {
 }
 async function consultar(servico, pontos, parametros, signal) {
   const coords = pontos.map(p => `${p.lng.toFixed(6)},${p.lat.toFixed(6)}`).join(';')
-  const url = `${servidor}/${servico}/v1/driving/${coords}?${new URLSearchParams(parametros)}`
+  // O OSRM usa ponto e vírgula como separador de índices em sources e destinations.
+  const consulta = new URLSearchParams(parametros).toString().replaceAll('%3B', ';')
+  const url = `${servidor}/${servico}/v1/driving/${coords}?${consulta}`
   const resposta = await fetch(url, { signal: AbortSignal.any([signal, AbortSignal.timeout(20000)]) })
   const json = await resposta.json()
   if (json.code === 'NoRoute' && servico === 'route') return null
