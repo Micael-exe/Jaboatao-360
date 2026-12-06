@@ -1356,3 +1356,56 @@ Ao rolar, a barra usa a cor correspondente à seção e ao tema ativo. No modo c
 4. Em `frontend/`, execute `npm run lint`, `npm test` e `npm run build`. A suíte cobre a prévia com temporização controlada, navegação, saudação, botões e orientação dos cartões. Depois do build, com o MySQL de teste configurado, rode `npm run test:e2e` em `backend/` para conferir também a rolagem entre páginas e comparar os estilos calculados dos três avisos no navegador.
 
 Para aplicar a atualização em uma instalação da versão anterior, substitua os arquivos na raiz e reinicie o frontend. A estrutura do banco de dados permanece na migração da seção 23.
+
+## 26. Painéis comerciais e atendimento
+
+### 26.1 Acesso e uso
+
+| Perfil | Entrada | Como utilizar |
+|---|---|---|
+| Empreendedor | **Negócio** na barra superior, `/negocio` | O primeiro acesso aproveita nome, ramo e bairro do cadastro. Complete a apresentação comercial e acompanhe a prévia enquanto digita. **Salvar rascunho** aceita uma ficha parcial. **Solicitar publicação** exige também bairro, endereço, horário, contato e descrição. A foto é opcional e aceita endereço HTTPS. |
+| Empresa | **Empresa** na barra superior, `/empresa` | Crie um serviço com título, descrição e disponibilidade. Deixe marcada a opção de receber perguntas para disponibilizá-lo aos visitantes. Em **Editar**, desmarque a opção para pausá-lo. Em **Pendentes**, escreva a resposta e escolha **Responder e concluir**. O histórico aparece em **Concluídas**. |
+| Turista (inclui moradores) | **Comércio → Atendimento das empresas** | Abra **Ver serviços e minhas solicitações**, escolha um serviço e envie uma pergunta. Volte a essa área para consultar a resposta. Fechar e reabrir o atendimento atualiza as informações. |
+
+A ficha do empreendedor identifica o rascunho e o pedido **Em análise**. Solicitar análise registra a intenção no banco; a publicação no catálogo continua sujeita a uma etapa editorial futura. A imagem da orla ilustra a prévia até a inclusão de uma foto própria. A empresa encontra um exemplo de pergunta e resposta na caixa de entrada vazia. Esse exemplo não entra nos contadores. Para demonstrar a troca real, use duas contas: publique um serviço em Empresa, pergunte com a conta Turista, responda com a Empresa e confira a resposta como Turista.
+
+A ficha comercial é independente dos dados pessoais após a primeira gravação. O acesso direto sem sessão leva ao login. Com uma categoria diferente, a página redireciona ao Perfil. A API também confere a categoria atual no MySQL e limita alterações ao proprietário. Se uma conta mudar de categoria, ela perde acesso à área anterior. Serviços só aceitam novas perguntas enquanto estiverem ativos e o proprietário tiver perfil Empresa. As perguntas enviadas continuam no histórico do visitante.
+
+### 26.2 Instalação e banco
+
+Com o MySQL ligado e o ambiente da API configurado conforme a seção 20, execute em `backend/`:
+
+```sh
+npm run migrate
+npm start
+```
+
+Em outro terminal, inicie `npm run dev` em `frontend/`. Em instalações que utilizam `dist/`, refaça os dois builds e execute `npm run migrate:dist` antes de `npm run start:dist` no backend. A migração 004 cria três tabelas vazias e atende também às contas já cadastradas.
+
+| Tabela | Conteúdo |
+|---|---|
+| `fichas_comerciais` | Uma ficha por conta, dados para divulgação, endereço da foto, situação e versão. |
+| `servicos_empresa` | Serviços por empresa, disponibilidade descritiva, indicador de exposição e versão. |
+| `perguntas_servico` | Serviço de destino, visitante, data, pergunta e resposta. Uma resposta conclui a solicitação. |
+
+Para verificar a aplicação da migração no esquema da API:
+
+```sql
+SELECT versao, aplicada_em FROM migracoes WHERE versao = '004_paineis_comerciais.sql';
+```
+
+### 26.3 API e interface
+
+| Recurso | GET | POST |
+|---|---|---|
+| `/api/negocio` | Ficha do próprio empreendedor | Salva a ficha como rascunho ou em análise |
+| `/api/empresa` | Serviços e solicitações da própria empresa | Ação `servico` cria ou edita. Ação `responder` conclui uma solicitação pendente |
+| `/api/atendimento` | Serviços disponíveis e histórico pessoal do visitante | Envia uma pergunta sobre um serviço ativo |
+
+O cookie de sessão identifica a conta. As gravações também verificam o identificador da conta aberta na tela. Fichas e serviços usam controle de versão para evitar sobrescrever uma edição de outra aba. Pausar um serviço preserva o histórico e permite responder a perguntas anteriores. O atendimento funciona dentro do site.
+
+As duas páginas usam o cabeçalho do guia e os avisos `notice` do Perfil. Negócio traz editor e prévia lado a lado em telas largas; Empresa usa duas colunas para catálogo e atendimento. No celular, as seções ficam em sequência. Em Roteiros, a escolha por descoberta ganhou fundo verde suave no tema claro. Os dois cartões escurecem e ampliam discretamente no hover, com ampliação desativada para movimento reduzido. O mapa do planejamento aceita a roda do mouse tanto na seleção da partida quanto no resultado.
+
+### 26.4 Verificação
+
+Em `frontend/`, execute `npm test`, `npm run lint` e `npm run build`. Os testes cobrem o menu, a navegação direta por perfil, a prévia da ficha, a solicitação de publicação, a edição de serviços, as respostas, a consulta do visitante e o zoom Leaflet por evento de roda. Em `backend/`, execute `npm run lint`, `npm run coverage` e `npm run build`. O teste integrado usa um esquema MySQL temporário, incluindo tentativa de acesso entre empresas, revisão antiga e pergunta em serviço pausado. Com o frontend compilado, rode `npm run test:e2e` em `backend/` para a jornada no navegador com API e MySQL. Consulte a seção 20.7 para configurar o usuário de testes.

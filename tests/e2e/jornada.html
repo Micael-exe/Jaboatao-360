@@ -15,7 +15,7 @@ async function esperar(fn, mensagem) {
 async function preencher(seletor, valor) {
   const el = await esperar(() => doc().querySelector(seletor), seletor)
   const w = frame.contentWindow
-  Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype, 'value').set.call(el, valor)
+  Object.getOwnPropertyDescriptor(el.tagName === 'TEXTAREA' ? w.HTMLTextAreaElement.prototype : w.HTMLInputElement.prototype, 'value').set.call(el, valor)
   el.dispatchEvent(new w.Event('input', { bubbles: true }))
 }
 async function clicar(texto) {
@@ -40,6 +40,64 @@ function estiloAviso() {
   return JSON.stringify([texto.fontFamily, texto.fontSize, texto.fontWeight, texto.lineHeight,
     texto.color, texto.backgroundColor, texto.borderTopColor, texto.borderTopWidth,
     texto.borderRadius, texto.padding, ponto.backgroundColor, ponto.boxShadow])
+}
+async function trocarConta(rota, categoria, email, senha, criar) {
+  const dados = { email, senha, categoria }
+  if (criar) dados.conta = { nome:'Guia de teste', negocio:'Guias da Orla', ramo:'Passeios e turismo', bairro:'Piedade', cnpj:'11222333000181' }
+  const resposta = await fetch('/api/' + (criar ? 'cadastro' : 'login'), {
+    method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(dados),
+  })
+  if (!resposta.ok) throw Error('Falha na preparação da conta ' + categoria)
+  frame.src = rota
+}
+
+async function paineisComerciais(emailTurista, senhaTurista) {
+  const parceiro = crypto.randomUUID()+'@example.test'
+  const senha = 'Parceiro1!'
+  await trocarConta('/empresa','empresa',parceiro,senha,true)
+  await pagina('/empresa','.prof-servico-form')
+  if (doc().querySelector('.nav-menu [href="/negocio"]')) throw Error('Negócio apareceu para empresa')
+  await preencher('.prof-servico-form input:not([type=checkbox])','Visita acompanhada')
+  await preencher('.prof-servico-form label:nth-of-type(2) input','Aos sábados')
+  await preencher('.prof-servico-form textarea','Caminhada com guia')
+  await clicar('Salvar serviço')
+  await esperar(() => doc().querySelector('.prof-linha'), 'serviço criado')
+  await trocarConta('/comercio','turista',emailTurista,senhaTurista,false)
+  await pagina('/comercio','.prof-visitante')
+  await clicar('Ver serviços e minhas solicitações')
+  await preencher('.prof-atendimento textarea','Qual é o ponto de encontro?')
+  await clicar('Pedir informações')
+  await esperar(() => doc().body.textContent.includes('Aguardando resposta'), 'pergunta enviada')
+  await trocarConta('/empresa','empresa',parceiro,senha,false)
+  await pagina('/empresa','.prof-pedido textarea')
+  await preencher('.prof-pedido textarea','Na orla.')
+  await clicar('Responder e concluir')
+  await esperar(() => doc().body.textContent.includes('Concluídas (1)'), 'pedido respondido')
+  await trocarConta('/comercio','turista',emailTurista,senhaTurista,false)
+  await pagina('/comercio','.prof-visitante')
+  await clicar('Ver serviços e minhas solicitações')
+  await esperar(() => doc().body.textContent.includes('Na orla.'), 'resposta para visitante')
+  await trocarConta('/negocio','empreendedor',crypto.randomUUID()+'@example.test',senha,true)
+  await pagina('/negocio','.prof-previa')
+  if (doc().querySelector('.nav-menu [href="/empresa"]')) throw Error('Empresa apareceu para empreendedor')
+  await preencher('.prof-form textarea','Artesanato feito em Jaboatão')
+  await clicar('Salvar rascunho')
+  await esperar(() => doc().body.textContent.includes('Rascunho salvo.'), 'gravação do negócio')
+  for (const tema of ['claro','escuro']) {
+    if (doc().documentElement.dataset.tema !== tema) doc().querySelector('.nav-tema').click()
+    await esperar(() => doc().documentElement.dataset.tema === tema, 'tema ' + tema)
+    const padrao = estiloAviso()
+    await navegar('/perfil')
+    await pagina('/perfil','.perfil .notice')
+    if (estiloAviso() !== padrao) throw Error('Aviso da ficha no tema ' + tema)
+    await navegar('/roteiros')
+    const cartao = await esperar(() => doc().querySelector('.guia--roteiros .route-create'), 'cartão de descoberta')
+    const fundo = frame.contentWindow.getComputedStyle(cartao).backgroundColor
+    if (tema === 'claro' && fundo !== 'rgb(220, 238, 230)') throw Error('Cartão de descoberta no tema claro: '+fundo)
+    if (tema === 'escuro' && fundo === 'rgb(220, 238, 230)') throw Error('Cartão claro no tema escuro')
+    await navegar('/negocio')
+    await pagina('/negocio','.prof-previa')
+  }
 }
 const rotulos = {}
 function verificarRotulos(tela) {
@@ -134,6 +192,8 @@ try {
   frame.src = '/roteiros'
   await esperar(() => [...doc().querySelectorAll('h1,h2,h3,h4')].some(h => h.textContent === nome), 'roteiro recuperado')
   etapas.push('recuperação após login')
+  await paineisComerciais(email,novaSenha)
+  etapas.push('atendimento e negócio')
   await fetch('/__resultado', { method:'POST',body:JSON.stringify({ etapas, rotulos }) })
 } catch (e) {
   await fetch('/__resultado', { method:'POST',body:JSON.stringify({ etapas, erro:e.message, pagina:frame.contentWindow.location.pathname }) })

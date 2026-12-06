@@ -56,3 +56,9 @@
 @media (prefers-reduced-motion: reduce) {
   .nav.nav--home, .nav--home .nav-container, .nav--home .nav-logo { transition: none; }
 }
+
+@media (min-width: 768px) and (max-width: 979px) {
+  .nav--profissional .nav-menu { gap: .7rem; }
+  .nav--profissional .nav-container { gap: .6rem; }
+  .nav--profissional .nav-logo { height: 2rem; }
+}

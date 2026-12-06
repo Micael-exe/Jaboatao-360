@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import logoColorida from '../assets/logo-jaboatao360-navbar.webp'
 import logoBranca from '../assets/logo-jaboatao360-navbar-branca.webp'
-import useSessao from '../hooks/useSessao'
+import useSessao, { useTipoUsuario } from '../hooks/useSessao'
 import BotaoTema from './BotaoTema'
 import './Navbar.css'
 
@@ -12,6 +12,8 @@ const links = [
   { to: '/mapa', label: 'Mapa', restrito: true },
   { to: '/roteiros', label: 'Roteiros', restrito: true },
   { to: '/comercio', label: 'Comércio', restrito: true },
+  { to: '/negocio', label: 'Negócio', perfil: 'Empreendedor', restrito: true },
+  { to: '/empresa', label: 'Empresa', perfil: 'Empresa', restrito: true },
   { to: '/perfil', label: 'Perfil', restrito: true },
   { to: '/sobre', label: 'Sobre' },
   { to: '/login', label: 'Entrar', visitante: true },
@@ -21,7 +23,7 @@ export default function Navbar() {
   const { pathname } = useLocation()
   const [aberto, setAberto] = useState(false)
   const barra = useRef(null)
-  const topoEscuro = ['/', '/sobre', '/perfil', '/login', '/cadastro', '/mapa', '/roteiros', '/comercio'].includes(pathname)
+  const topoEscuro = ['/', '/sobre', '/perfil', '/login', '/cadastro', '/mapa', '/roteiros', '/comercio', '/negocio', '/empresa'].includes(pathname)
 
   // Nas páginas com topo em foto: a barra fica transparente sobre o topo e, ao rolar, encolhe e assume o tom
   // da seção que está por baixo dela. Cada seção declara seu tom em data-nav-tema.
@@ -62,12 +64,14 @@ export default function Navbar() {
 
   const logado = useSessao()
   // 'visitante' são os caminhos de quem ainda não entrou; 'restrito', os que exigem login
-  const linksVisiveis = links.filter(({ restrito, visitante }) => (logado ? !visitante : !restrito))
+  const tipo = useTipoUsuario()
+  const linksVisiveis = links.filter(({ restrito, visitante, perfil }) =>
+    (logado ? !visitante : !restrito) && (!perfil || perfil === tipo))
 
   const classeHome = topoEscuro ? `nav--home nav--${tema} ${rolou ? 'nav--rolou' : ''}` : ''
 
   return (
-    <nav ref={barra} className={`nav ${classeHome}`}>
+    <nav ref={barra} className={`nav ${classeHome} ${tipo === 'Empresa' || tipo === 'Empreendedor' ? 'nav--profissional' : ''}`}>
       <div className="nav-container max-w-6xl mx-auto px-5 py-2.5 flex items-center justify-between gap-4">
         <Link to="/" className="nav-marca flex items-center">
           <img

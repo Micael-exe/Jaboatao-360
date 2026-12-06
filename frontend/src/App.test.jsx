@@ -8,7 +8,7 @@ import { receberConta, snapshot } from './data/banco'
 beforeEach(() => window.history.pushState({}, '', '/'))
 
 describe('Rotas protegidas', () => {
-  it.each(['/mapa', '/roteiros', '/comercio', '/perfil'])(
+  it.each(['/mapa', '/roteiros', '/comercio', '/perfil', '/negocio', '/empresa'])(
     'leva %s para o login quando não há sessão',
     (rota) => {
       window.history.pushState({}, '', rota)

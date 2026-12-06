@@ -198,3 +198,6 @@ Os estilos de exploração ficam em `frontend/src/mapa/ExplorarMapa.css`, os da 
 
 O botão de lua ou sol da barra superior também controla a página Mapa. No modo escuro, filtros, campos de busca e controles usam a paleta verde-maré sobre fundos escuros. O filtro de cor da cartografia se aplica à camada de mosaicos do Leaflet. Fotografias dos locais conservam suas cores, e o marcador selecionado mantém destaque próprio. A preferência do navegador está descrita na [seção 23.4 da documentação](DOCUMENTACAO.md#234-tema-claro-e-escuro).
 
+### Zoom no planejamento por descoberta
+
+Em **Roteiros → Descobrir lugares e montar roteiro**, coloque o ponteiro sobre o mapa e use a roda do mouse para aproximar ou afastar. O mesmo controle funciona ao escolher a partida e ao consultar as paradas do roteiro gerado. Continuam disponíveis os controles de zoom do Leaflet e o reenquadramento inicial. O teste `frontend/src/mapa/MapaFolha.test.jsx` envia um evento de roda e verifica a mudança do nível de zoom.

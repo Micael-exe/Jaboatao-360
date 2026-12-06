@@ -1,0 +1,50 @@
+.guia--negocio .guia-topo::before {
+  background-image: linear-gradient(100deg, #153c32f5, #1b4735cb 52%, #322e184d), url('../assets/jaboatao/hero.webp');
+  background-position: center, center 58%;
+}
+.guia--empresa .guia-topo::before {
+  background-image: linear-gradient(110deg, #102e30f7, #103f40df 50%, #153e4496), url('../assets/jaboatao/pilar.webp');
+  background-position: center, center 45%;
+}
+.prof-grade { display: grid; align-items: start; gap: clamp(1.75rem, 4vw, 3.75rem); color: var(--h-titulo); }
+.prof-grade h2, .prof-visitante h2 { margin-bottom: .9rem; font: 600 clamp(1.45rem, 2.5vw, 2rem)/1.2 var(--font-display, sans-serif); }
+.prof-grade h3, .prof-atendimento h3 { font-size: 1.18rem; font-weight: 650; }
+.prof-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; gap: 1rem; }
+.prof-form :is(h2,h3), .prof-largo { grid-column: 1/-1; }
+.prof-grade label, .prof-atendimento label { display: grid; gap: .4rem; font-weight: 600; font-size: .93rem; }
+.prof-grade .input, .prof-atendimento .input { width: 100%; min-width: 0; color: var(--h-titulo); font-weight: 400; }
+.prof-grade textarea, .prof-atendimento textarea { resize: vertical; }
+.prof-acoes { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; }
+.prof-grade button, .prof-visitante button, .prof-caixa summary { cursor: pointer; }
+.prof-grade button:disabled, .prof-visitante button:disabled { opacity: .65; cursor: wait; }
+.prof-previa { min-width: 0; padding: clamp(1.1rem, 3vw, 1.75rem); background: var(--h-espuma); border-radius: .85rem; }
+.prof-previa figure { margin: 1rem 0; }
+.prof-previa img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: .45rem; }
+.prof-previa figcaption, .prof-meta, .prof-linha p { font-size: .85rem; color: var(--h-texto); }
+.prof-previa figcaption { margin-top: .35rem; }
+.prof-previa h3 { font-family: var(--font-display); font-size: 1.6rem; }
+.prof-previa p, .prof-pedido p, .prof-caixa details p { margin-block: .6rem; }
+.prof-previa :is(p,h3,dd), .prof-pedido, .prof-linha { overflow-wrap: anywhere; }
+.prof-previa dl { margin-block: .9rem; }
+.prof-previa dt { font-weight: 650; }
+.prof-previa dd { margin: 0 0 .5rem; }
+.prof-estado { border-top: 1px solid var(--h-borda); padding-top: 1rem; }
+.prof-servicos, .prof-caixa { min-width: 0; border-top: 2px solid var(--h-verde); padding-top: 1rem; }
+.prof-caixa { border-top-color: var(--h-sol); }
+.prof-linha { padding: .8rem 0; border-bottom: 1px solid var(--h-borda); display: flex; justify-content: space-between; gap: 1rem; }
+.prof-servico-form { margin-top: 1.3rem; }
+.prof-form .prof-check { display: flex; align-items: center; gap: .6rem; }
+.prof-check input { accent-color: var(--h-verde); }
+.prof-caixa > p, .prof-caixa details { margin-top: 1rem; }
+.prof-pedido { padding: 1rem 0; border-bottom: 1px solid var(--h-borda); }
+.prof-pedido form { display: grid; gap: .65rem; margin-top: .75rem; }
+.prof-pedido form button { justify-self: start; }
+.prof-visitante { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px solid var(--h-borda); }
+.prof-atendimento { max-width: 47rem; }
+.prof-atendimento h3 { margin-top: 1.35rem; }
+.prof-atendimento h4 { font-weight: 650; }
+@media (min-width: 850px) {
+  .prof-grade { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+  .prof-previa { position: sticky; top: 5rem; }
+}
+@media (max-width: 580px) { .prof-form { grid-template-columns: minmax(0, 1fr); } }
