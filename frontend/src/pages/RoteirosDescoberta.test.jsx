@@ -35,7 +35,8 @@ it('repete uma consulta com falha e permite alterar um filtro sem resultados', a
   expect(await screen.findByRole('status')).toHaveTextContent('Nenhum lugar')
   expect(within(screen.getByRole('group', { name: 'Praias' })).getByRole('radio', { name: 'Sim' })).toBeChecked()
 })
-it('encerra antes da última foto, preserva a origem após falha e exclui o lugar pulado', async () => {
+it('mantém a partida após falha e permite gerar e salvar via HTTP pelo IP do notebook', async () => {
+  vi.stubGlobal('crypto', { getRandomValues: crypto.getRandomValues.bind(crypto) })
   simularConta()
   gerarRoteiro.mockRejectedValueOnce(new Error()).mockResolvedValueOnce({
     relogio: { dia: 5, minuto: 780 }, fora: [], tracados: [],
@@ -57,7 +58,11 @@ it('encerra antes da última foto, preserva a origem após falha e exclui o luga
   expect(screen.getByText('13:20–14:00')).toBeVisible()
   await pessoa.click(screen.getByRole('button', { name: 'Salvar em Meus roteiros' }))
   expect(screen.getByRole('button', { name: 'Salvo em Meus roteiros' })).toBeDisabled()
-  expect(snapshot().dados.roteiros[0].paradas[0]).toMatchObject({ref: demonstracao[0].id, hora:'13:20'})
+  const [salvo] = snapshot().dados.roteiros
+  expect(salvo.paradas[0]).toMatchObject({ref: demonstracao[0].id, hora:'13:20'})
+  expect(salvo.id).toMatch(/^[\w-]{1,100}$/)
+  expect(salvo.paradas[0].uid).toMatch(/^[\w-]{1,100}$/)
+  expect(salvo.paradas[0].uid).not.toBe(salvo.id)
 })
 it('permite rever a seleção se todas as fotos foram puladas', async () => {
   const pessoa = await inicio()

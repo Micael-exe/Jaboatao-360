@@ -1409,3 +1409,9 @@ As duas páginas usam o cabeçalho do guia e os avisos `notice` do Perfil. Negó
 ### 26.4 Verificação
 
 Em `frontend/`, execute `npm test`, `npm run lint` e `npm run build`. Os testes cobrem o menu, a navegação direta por perfil, a prévia da ficha, a solicitação de publicação, a edição de serviços, as respostas, a consulta do visitante e o zoom Leaflet por evento de roda. Em `backend/`, execute `npm run lint`, `npm run coverage` e `npm run build`. O teste integrado usa um esquema MySQL temporário, incluindo tentativa de acesso entre empresas, revisão antiga e pergunta em serviço pausado. Com o frontend compilado, rode `npm run test:e2e` em `backend/` para a jornada no navegador com API e MySQL. Consulte a seção 20.7 para configurar o usuário de testes.
+
+### 26.5 Correção do roteiro por descoberta em rede local
+
+O fluxo de descoberta passou a gerar os identificadores do roteiro e das paradas também em HTTP pelo IP do anfitrião. A correção é compatível com os roteiros já salvos e dispensa migração do banco. A consulta da matriz de deslocamentos também passou a preservar os separadores usados pelo OSRM.
+
+Em `frontend/`, execute `npm test -- src/pages/RoteirosDescoberta.test.jsx src/mapa/planejar.test.js src/mapa/MapaFolha.test.jsx`. Os testes exercitam uma nova tentativa com a mesma partida, a geração e o salvamento sem `crypto.randomUUID()`, a montagem da consulta ao OSRM e o zoom por roda. O procedimento para conferir no navegador está no [manual do mapa](MAPA_INTERATIVO.md#geração-e-salvamento-ao-acessar-pelo-ip-do-notebook).

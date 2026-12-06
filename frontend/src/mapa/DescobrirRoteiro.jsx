@@ -15,6 +15,11 @@ const MapaFolha = lazy(() => import('./MapaFolha'))
 const etapas = ['Interesses', 'Lugares', 'Partida', 'Roteiro']
 const quantidade = n => `${n} ${n === 1 ? 'lugar' : 'lugares'}`
 
+function novoId() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16))
+  return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
+}
+
 export default function DescobrirRoteiro({ onManual }) {
   const [mostrarDica, setMostrarDica] = useState(true)
   const [tipoRoteiro, setTipoRoteiro] = useState(null)
@@ -132,16 +137,16 @@ export default function DescobrirRoteiro({ onManual }) {
     try {
       const resultado = await gerarRoteiro(origem, lugares.filter(p => escolhas.includes(p.id)), signal)
       if (signal.aborted) return
-      mostrarRoteiro({ ...resultado, id: crypto.randomUUID(),
+      mostrarRoteiro({ ...resultado, id: novoId(),
         data: new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Recife' }).format(new Date()) })
       mudarEtapa(3)
     } catch {
-      if (!signal.aborted) avisar('Não foi possível calcular o trajeto pelas ruas. Tente novamente ou altere a partida.')
+      if (!signal.aborted) avisar('Não foi possível calcular o trajeto pelas ruas. Tente novamente em instantes.')
     } finally { if (!signal.aborted) ocupar('') }
   }
   async function salvarPasseio() {
     const paradas = roteiro.paradas.map(({ local, inicio }) => ({
-      uid: crypto.randomUUID(), ref: local.id, hora: hora(inicio % 1440),
+      uid: novoId(), ref: local.id, hora: hora(inicio % 1440),
       ...(!usaDemonstracao || !buscarItem(local.id) ? { nomeMapa: local.nome } : {}),
     }))
     setGravando(true)
