@@ -7,6 +7,7 @@ const pool = abrirPool()
 const verificar = criarVerificador(process.env)
 const contas = criarApi(pool, email => consultarAbstract(email, process.env.ABSTRACT_API_KEY), {
   seguro: process.env.NODE_ENV === 'production',
+  origemPublica: process.env.PUBLIC_APP_ORIGIN,
 })
 const porta = Number(process.env.PORT || 3001)
 createServer((req, res) => {

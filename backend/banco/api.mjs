@@ -43,7 +43,8 @@ async function lerCorpo(req) {
   } catch { /* Corpo inválido. */ }
   throw new Falha(400,'Corpo JSON inválido.')
 }
-export function criarApi(pool,verificar,{seguro=false}={}) {
+export function criarApi(pool,verificar,{seguro=false, origemPublica}={}) {
+  const origemPermitida = origemPublica ? new URL(origemPublica).origin : null
   const frequencia=new Map()
   let inicio=Date.now()
   const cookie=(s,idade)=>'j360_sid='+s+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+idade+(seguro?'; Secure':'')
@@ -57,7 +58,9 @@ export function criarApi(pool,verificar,{seguro=false}={}) {
       const token=req.headers.cookie?.match(/(?:^|;\s*)j360_sid=([a-f0-9]{64})(?:;|$)/)?.[1]
       const mutacao=req.method!=='GET'
       if (mutacao && req.headers.origin) {
-        exigir(new URL(req.headers.origin).host===req.headers.host,'Origem inválida.',403)
+        const permitida = origemPermitida ? req.headers.origin === origemPermitida
+          : new URL(req.headers.origin).host === req.headers.host
+        exigir(permitida,'Origem inválida.',403)
       }
       const v=mutacao ? await lerCorpo(req) : {}
       if (['POST /api/login', 'POST /api/cadastro', 'PATCH /api/senha'].includes(rota)) {
