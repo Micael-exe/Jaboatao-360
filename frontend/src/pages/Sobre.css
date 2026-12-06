@@ -8,7 +8,7 @@
   background: linear-gradient(120deg, var(--h-mare) 0%, var(--h-verde-esc) 100%);
   padding: 7rem 0 4.5rem;
 }
-.sobre-hero-grid { display: grid; gap: 3.5rem; align-items: center; }
+.sobre-hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3.5rem; align-items: center; }
 .sobre-hero-titulo { max-width: 17ch; font-size: clamp(2.25rem, 6vw, 4rem); font-weight: 600; line-height: 1.05; letter-spacing: -0.03em; color: var(--h-branco); }
 .sobre-hero-texto { max-width: 34rem; margin-top: 1.25rem; font-size: 1.125rem; line-height: 1.6; }
 
@@ -37,7 +37,8 @@
 
 /* Corpo: índice lateral e capítulos em coluna de leitura */
 .sobre-corpo { padding-top: 3rem; }
-.sobre-grid { display: grid; gap: 2rem; }
+.sobre-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+.sobre-indice { min-width: 0; }
 
 .sobre-indice-titulo { margin-bottom: 0.5rem; font-size: 0.9375rem; font-weight: 600; color: var(--h-titulo); }
 .sobre-indice ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 0.5rem; overflow-x: auto; padding-bottom: 0.25rem; }
