@@ -14,7 +14,7 @@ for (const registro of lcov.trim().split('end_of_record')) {
   modulos[nome] = { cobertas: Number(campo('LH')), total: Number(campo('LF')) }
 }
 const esperados = ['src/regras.mjs','frontend/src/mapa/planejar.js','frontend/src/mapa/horarios.js',
-  'backend/verificar-email.mjs', ...['conexao','dados','api','migrar'].map(s=>'backend/banco/'+s+'.mjs')]
+  'backend/verificar-email.mjs', ...['conexao','dados','api','migrar','paineis'].map(s=>'backend/banco/'+s+'.mjs')]
 assert.deepEqual(Object.keys(modulos).sort(), esperados.sort(), 'Confira os arquivos incluídos na cobertura.')
 const somar = campo => Object.values(modulos).reduce((s, v) => s+v[campo], 0)
 const cobertas = somar('cobertas'), total = somar('total')
