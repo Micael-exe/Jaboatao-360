@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "atualizar:locais": "node scripts/curar-locais.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "node --test scripts/locais/catalogo.check.mjs scripts/locais/curadoria.check.mjs && vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {

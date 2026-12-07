@@ -83,7 +83,7 @@ Na entrada e no cadastro, as categorias de acesso são **Turista** (inclui morad
 | Testes e CI | Frontend, API de e-mail e integração com MySQL |
 | Aplicativo mobile e assistente de IA | Planejados |
 
-O catálogo padrão contém dados demonstrativos: fotos, coordenadas, descrições e horários podem ser ilustrativos. Os dados pessoais da conta são persistidos no MySQL, não apenas no navegador.
+O Mapa exibe 23 locais reais de Jaboatão dos Guararapes. O catálogo demonstrativo continua disponível no planejador de Roteiros e nas vitrines do projeto. Os dados pessoais da conta são persistidos no MySQL, não apenas no navegador.
 
 ---
 
@@ -111,7 +111,9 @@ O catálogo padrão contém dados demonstrativos: fotos, coordenadas, descriçõ
 
 Mapa e Roteiros ficam disponíveis após o login.
 
-Em **Mapa** (`/mapa`), a exploração abre diretamente. O mapa exibe todos os locais com coordenadas, permite busca por nome e filtros como praias, comércio, gastronomia, cultura e história, parques, museus, shoppings, artesanato, bares, aventura e hospedagem (conforme as categorias disponíveis). A lista lateral também inclui locais sem coordenadas, sem inventar marcadores. Em **Locais encontrados**, deixe o mouse sobre um resultado por um segundo para ver a foto disponível. A prévia fecha ao sair. No mapa, o clique no marcador abre a ficha. Ao selecionar um local, são exibidas as informações disponíveis, como foto, descrição, bairro, faixa de preço, horário semanal e duração sugerida da visita. O estado de abertura considera o fuso de Recife; horários não informados permanecem a confirmar. A distância em linha reta ao ponto de partida é informativa e não exclui locais. Para traçar uma rota, escolha uma partida pelo GPS ou manualmente; o OSRM fornece a geometria, a distância e o tempo estimado de carro, sem trânsito em tempo real.
+Em **Mapa** (`/mapa`), busque um dos 23 locais reais pelo nome ou filtre pela categoria. A lista e a ficha usam a mesma imagem. O catálogo reúne 11 fotos selecionadas pela equipe, três fotos de outras fontes e nove vistas aéreas identificadas. Na ficha, escolha a partida pelo GPS ou marque-a no mapa e clique em **Traçar rota de carro** para ver o percurso pelas ruas, a distância e o tempo estimado.
+
+A importação automática de novos pontos está desativada. Para substituir uma foto ou usar o catálogo real também em **Roteiros**, consulte o [manual do mapa](docs/MAPA_INTERATIVO.md#manutenção-dos-23-locais-reais).
 
 Em **Roteiros** (`/roteiros`), escolha como começar:
 
@@ -148,7 +150,7 @@ flowchart TD
 
 ### Decisões de design
 
-- **Catálogo.** `frontend/src/data/dados.js` reúne atrativos e comércios; `frontend/src/mapa/catalogo.js` fornece os pontos, coordenadas e horários do planejador. A exploração combina os dois conjuntos pelo identificador, mantendo na lista os locais sem coordenadas. A migração sincroniza os identificadores do catálogo interno com o banco para favoritos, visitas e paradas.
+- **Catálogo.** `frontend/src/data/dados.js` reúne atrativos e comércios; `frontend/src/mapa/catalogo.js` fornece os pontos, coordenadas e horários do planejador. A página Mapa lê os 23 pontos de `frontend/public/dados/locais-jaboatao.json`. A migração sincroniza os identificadores do catálogo interno com o banco para favoritos, visitas e paradas.
 - **Exploração e roteiros.** `ExplorarMapa.jsx` gerencia o mapa livre; `EscolherRoteiro.jsx` oferece a seleção de passeios; `CartaoLugar.jsx` implementa os cartões animados. `horarios.js` compartilha a interpretação de horários no fuso de Recife; `planejar.js` e `rotas.js` cuidam do planejamento, e `rota-explorar.js` consulta o trajeto individual.
 - **Dados por conta.** A interface usa `useDadosConta`. O módulo `src/data/banco.js` envia as alterações e mantém em memória a última revisão confirmada.
 - **Componentes de página independentes:** cada tela é um módulo em `src/pages`. Os testes de interface ficam ao lado das telas cobertas.

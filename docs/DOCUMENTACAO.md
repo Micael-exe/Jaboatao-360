@@ -1415,3 +1415,11 @@ Em `frontend/`, execute `npm test`, `npm run lint` e `npm run build`. Os testes 
 O fluxo de descoberta passou a gerar os identificadores do roteiro e das paradas também em HTTP pelo IP do anfitrião. A correção é compatível com os roteiros já salvos e dispensa migração do banco. A consulta da matriz de deslocamentos também passou a preservar os separadores usados pelo OSRM.
 
 Em `frontend/`, execute `npm test -- src/pages/RoteirosDescoberta.test.jsx src/mapa/planejar.test.js src/mapa/MapaFolha.test.jsx`. Os testes exercitam uma nova tentativa com a mesma partida, a geração e o salvamento sem `crypto.randomUUID()`, a montagem da consulta ao OSRM e o zoom por roda. O procedimento para conferir no navegador está no [manual do mapa](MAPA_INTERATIVO.md#geração-e-salvamento-ao-acessar-pelo-ip-do-notebook).
+
+## 27. Pontos reais e fotografias da página Mapa
+
+A exploração passou a usar 23 locais de Jaboatão dos Guararapes identificados no OpenStreetMap. Cada registro tem um identificador estável, coordenadas dentro do limite municipal e uma categoria. A ficha envia essas coordenadas ao OSRM quando o visitante solicita o trajeto de carro.
+
+A primeira tentativa de ampliar o catálogo com `atualizar-locais.mjs` importou lojas individuais de um mesmo centro comercial, concentrou marcadores e trouxe poucas fotografias. A importação ficou suspensa. O comando atual de curadoria trabalha sobre a lista fixa de 23 pontos.
+
+A equipe selecionou 11 imagens para substituir nove vistas aéreas e duas fotos anteriores. O mapa identifica as nove vistas aéreas restantes e conserva os créditos das demais fontes. Os horários publicados com dia e faixa de atendimento também podem ser lidos pelo planejador de visitas. O [manual do mapa](MAPA_INTERATIVO.md#manutenção-dos-23-locais-reais) explica a manutenção dos arquivos e a conferência dos trajetos.
