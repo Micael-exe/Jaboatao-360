@@ -6,7 +6,7 @@ Em **Roteiros → Descobrir lugares e montar roteiro**, a pessoa filtra os inter
 
 Prepare o MySQL, aplique as migrações e inicie a API e o frontend seguindo os [primeiros passos do README](../README.md#primeiros-passos). Entre com uma conta cadastrada para acessar o mapa.
 
-Abra o endereço indicado pelo Vite e acesse **Roteiros → Descobrir lugares e montar roteiro** para o planejamento ou **Mapa** para explorar a cidade. Com `VITE_MAPA_LOCAIS_URL` em branco, o aplicativo usa o catálogo de demonstração incluído no projeto. A rede neural também já acompanha o código e roda no navegador. A conexão com a internet permite carregar as fotos externas, o mapa do OpenStreetMap e as rotas do OSRM.
+Abra o endereço indicado pelo Vite e acesse **Roteiros → Descobrir lugares e montar roteiro** para o planejamento ou **Mapa** para explorar a cidade. A página Mapa carrega os 23 pontos reais do arquivo público. Em Roteiros, deixar `VITE_MAPA_LOCAIS_URL` em branco mantém o catálogo de demonstração. A rede neural também já acompanha o código e roda no navegador. A conexão com a internet permite carregar as fotos externas, o mapa do OpenStreetMap e as rotas do OSRM.
 
 Para conferir o fluxo durante o dia, marque **Sim** em **Praias**, clique em **Ver lugares** e escolha duas fotos com **Quero visitar**. Clique em **Montar roteiro**, selecione **Escolher no mapa**, marque um ponto próximo às praias e clique em **Gerar roteiro**. O mapa e a lista devem mostrar a mesma ordem. Para usar o GPS, abra o site em HTTPS ou em `localhost` e permita o acesso à localização.
 
@@ -16,7 +16,7 @@ Copie `frontend/.env.example` para `frontend/.env.local` e defina as variáveis 
 
 | Variável | O que configurar |
 | --- | --- |
-| `VITE_MAPA_LOCAIS_URL` | Endereço completo do recurso que devolve os locais em JSON por `GET`. Se estiver em outro domínio, a API precisa permitir a leitura pelo navegador do site (CORS). |
+| `VITE_MAPA_LOCAIS_URL` | Recurso JSON do planejador de Roteiros. Use `/dados/locais-jaboatao.json` para carregar o mesmo catálogo da página Mapa. Se estiver em outro domínio, a API precisa permitir a leitura pelo navegador do site (CORS). |
 | `VITE_MAPA_OSRM_URL` | Endereço base do servidor que calcula os trajetos. A demonstração já usa um servidor público. Para usar uma instância própria, ela deve ter cobertura de Jaboatão e oferecer os serviços `table` e `route` com o perfil `driving`. |
 
 A API pode devolver uma lista ou um objeto com a lista na chave `locais`. Cada lugar precisa de um `id`, um `nome`, uma lista de `tags` e coordenadas numéricas em `lat` e `lng`. O exemplo abaixo representa um museu fictício.
@@ -209,3 +209,35 @@ Ao acessar o site por HTTP na rede local ou pelo Radmin VPN, a API do navegador 
 Na consulta da matriz de tempos do OSRM, as listas de origens e destinos usam ponto e vírgula literal entre os índices. Se a consulta falhar, o usuário pode tentar novamente com a partida e os lugares já selecionados.
 
 **Como conferir.** Acesse o site pelo IP do notebook, abra **Roteiros → Descobrir lugares e montar roteiro** e escolha um local aberto com tempo para a visita. Em **Escolher no mapa**, use a roda do mouse, marque uma rua próxima e clique em **Gerar roteiro**. Confira o percurso, clique em **Salvar em Meus roteiros** e recarregue a página para conferir as paradas salvas. O cálculo pelas ruas precisa de acesso ao OSRM.
+
+## Manutenção dos 23 locais reais
+
+A lista de referência fica em `frontend/scripts/locais/selecao-23.json`. O identificador de cada local corresponde ao objeto do OpenStreetMap. A curadoria verifica a categoria, a unicidade do identificador e se as coordenadas estão dentro de Jaboatão dos Guararapes (código IBGE 2607901). O resultado publicado pelo frontend fica em `frontend/public/dados/locais-jaboatao.json`.
+
+**Importação suspensa.** O importador experimental `frontend/scripts/atualizar-locais.mjs` procurava estabelecimentos em massa. A experiência trouxe poucos locais fotografados e várias lojas dentro de um mesmo shopping. Ele deve permanecer desativado. O comando `npm run atualizar:locais` chama `curar-locais.mjs`, que recompila apenas a seleção. O workflow de curadoria é manual e somente confere o catálogo.
+
+### Fotografias exibidas
+
+| Imagem anterior | Locais que receberam arquivo selecionado pela equipe |
+|---|---|
+| Vista aérea | Bar da Charque, Centro Empresarial Júlio e Rosa, Costa Mar Recife Hotel by Atlantica, Feirinha de Candeias, Hotel Comodoro, Praça de Massangana, Shopping Yapoatan, The Garden Open Mall e Vip Point |
+| Foto de outra fonte | Multi Shopping Sul e Shopping Guararapes |
+
+As 11 imagens ficam em `frontend/public/dados/fotos/`. A legenda informa que a seleção foi feita pela equipe. Praia de Candeias, a placa “Eu ♡ Jaboatão” e o Circo do Tirú mantêm fotos com suas fontes. Os nove outros pontos exibem um recorte aéreo centrado na coordenada e identificado como **Vista aérea**. A ficha informa a fonte do recorte. Imagens aéreas podem retratar levantamentos anteriores à situação atual.
+
+Para trocar uma foto, salve o JPG ou PNG na pasta de fotos com nome em minúsculas e hífens. Localize a entrada pelo identificador em `selecao-23.json` e defina, por exemplo, `"imagem": {"tipo": "manual", "arquivo": "bar-da-charque.jpg"}`. Dentro de `frontend/`, execute:
+
+```sh
+npm run atualizar:locais
+node scripts/curar-locais.mjs --conferir
+```
+
+Inclua a foto, a seleção e o JSON gerado no mesmo commit. O build da Vercel distribui esses arquivos junto com o frontend. A atualização é estática e dispensa migração de banco.
+
+### Trajetos com os pontos reais
+
+Em **Mapa**, selecione o destino, marque a partida ou use o GPS e clique em **Traçar rota de carro**. O OSRM calcula até a via acessível próxima ao ponto. Em shoppings e praças, o fim da linha pode ficar junto à rua enquanto o ícone fica dentro da área do local.
+
+Em **Roteiros → Descobrir lugares e montar roteiro**, para usar esses mesmos pontos, defina `VITE_MAPA_LOCAIS_URL=/dados/locais-jaboatao.json` em `frontend/.env.local` e reinicie o Vite. Na Vercel, use o mesmo valor nas variáveis do frontend e gere um novo deploy. O planejamento considera as faixas semanais documentadas do Shopping Guararapes, do Multi Shopping Sul e da Feirinha de Candeias. Os dias sem informação ficam **a confirmar**. Isso permite traçar um caminho até qualquer ponto no Mapa e reservar horários no roteiro quando há dados suficientes.
+
+**Conferência realizada.** De uma partida em Piedade (`-8.17510, -34.91660`), o serviço devolveu geometria pelas ruas, distância e duração para os 23 destinos. No planejador, uma partida simulada às 15h30 de terça-feira gerou três trechos reais na ordem Shopping Guararapes → Multi Shopping Sul → Feirinha de Candeias. A disponibilidade futura das rotas depende do serviço OSRM.

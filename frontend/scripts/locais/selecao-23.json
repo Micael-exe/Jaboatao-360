@@ -1,0 +1,382 @@
+[
+  {
+    "id": "node/14220716760",
+    "nome": "Placa ‘Eu ♡ Jaboatão’",
+    "lat": -8.16972,
+    "lng": -34.91449,
+    "tipo": "letreiro",
+    "imagem": {
+      "tipo": "divulgacao",
+      "url": "https://cdn.portaldeprefeitura.com.br/img/c/1200/628/dn_arquivo/2026/04/whatsapp-image-2026-04-30-at-164745.jpeg",
+      "pagina": "https://portaldeprefeitura.com.br/pernambuco/jaboatao-prepara-programacao-especial-pelos-433-anos-da-cidade-com/620363/",
+      "autor": "Portal de Prefeitura · Reprodução/redes sociais"
+    },
+    "atendimento": {
+      "texto": "Área pública. Horário de visitação não informado."
+    }
+  },
+  {
+    "id": "node/14247130501",
+    "nome": "Mercadinho Melhor Preço",
+    "lat": -8.12656,
+    "lng": -35.02829,
+    "tipo": "mercadinho",
+    "imagem": {
+      "tipo": "satelite"
+    }
+  },
+  {
+    "id": "node/5304056455",
+    "nome": "Feirinha de Candeias",
+    "lat": -8.21318,
+    "lng": -34.92063,
+    "tipo": "feira",
+    "imagem": {
+      "tipo": "manual",
+      "arquivo": "feirinha-candeias.jpg"
+    },
+    "atendimento": {
+      "texto": "Terça-feira, 17h às 23h, segundo o cadastro comunitário. Confirme a edição antes de ir.",
+      "fonte": "https://mapcarta.com/pt/N5304056455",
+      "semana": {
+        "2": [
+          [
+            "17:00",
+            "23:00"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "node/5305279874",
+    "nome": "Galeria Acanto",
+    "lat": -8.21326,
+    "lng": -34.9215,
+    "tipo": "galeria",
+    "imagem": {
+      "tipo": "ortofoto"
+    }
+  },
+  {
+    "id": "node/6219765385",
+    "nome": "Dallas Motel",
+    "lat": -8.15672,
+    "lng": -34.9235,
+    "tipo": "motel",
+    "imagem": {
+      "tipo": "ortofoto"
+    }
+  },
+  {
+    "id": "node/8222051106",
+    "nome": "Shopping Cell",
+    "lat": -8.14321,
+    "lng": -34.96728,
+    "tipo": "eletronicos",
+    "imagem": {
+      "tipo": "satelite"
+    }
+  },
+  {
+    "id": "way/152294615",
+    "nome": "Shopping Guararapes",
+    "lat": -8.16775,
+    "lng": -34.91907,
+    "tipo": "shopping",
+    "bairro": "Piedade",
+    "imagem": {
+      "tipo": "manual",
+      "arquivo": "shopping-guararapes.png"
+    },
+    "atendimento": {
+      "texto": "Segunda a sábado, 9h às 22h. Domingo, 12h às 21h. Feriados seguem programação própria.",
+      "fonte": "https://www.shopping-guararapes.com/horarios",
+      "semana": {
+        "0": [
+          [
+            "12:00",
+            "21:00"
+          ]
+        ],
+        "1": [
+          [
+            "09:00",
+            "22:00"
+          ]
+        ],
+        "2": [
+          [
+            "09:00",
+            "22:00"
+          ]
+        ],
+        "3": [
+          [
+            "09:00",
+            "22:00"
+          ]
+        ],
+        "4": [
+          [
+            "09:00",
+            "22:00"
+          ]
+        ],
+        "5": [
+          [
+            "09:00",
+            "22:00"
+          ]
+        ],
+        "6": [
+          [
+            "09:00",
+            "22:00"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "way/543604059",
+    "nome": "The Garden Open Mall",
+    "lat": -8.16094,
+    "lng": -34.91302,
+    "tipo": "shopping",
+    "imagem": {
+      "tipo": "manual",
+      "arquivo": "the-garden-open-mall.jpg"
+    },
+    "atendimento": {
+      "texto": "9h às 19h. O guia municipal não especifica os dias da semana.",
+      "fonte": "https://viver.jaboatao.pe.gov.br/turismo/onde-ir/compras"
+    }
+  },
+  {
+    "id": "way/543606214",
+    "nome": "Mix Center Galeria",
+    "lat": -8.16264,
+    "lng": -34.91356,
+    "tipo": "galeria",
+    "imagem": {
+      "tipo": "ortofoto"
+    }
+  },
+  {
+    "id": "way/543607001",
+    "nome": "Vip Point",
+    "lat": -8.16608,
+    "lng": -34.91416,
+    "tipo": "galeria",
+    "imagem": {
+      "tipo": "manual",
+      "arquivo": "vip-point.jpg"
+    }
+  },
+  {
+    "id": "way/543607003",
+    "nome": "Centro Empresarial Júlio e Rosa",
+    "lat": -8.16665,
+    "lng": -34.9148,
+    "tipo": "centro-empresarial",
+    "imagem": {
+      "tipo": "manual",
+      "arquivo": "centro-empresarial.jpg"
+    }
+  },
+  {
+    "id": "way/549249466",
+    "nome": "Praia de Candeias",
+    "lat": -8.20396,
+    "lng": -34.91808,
+    "tipo": "praia",
+    "imagem": {
+      "tipo": "commons",
+      "autor": "Bruno Stanly",
+      "licenca": "Public domain",
+      "urlLicenca": "https://creativecommons.org/publicdomain/mark/1.0/",
+      "pagina": "https://commons.wikimedia.org/wiki/File:Praia_de_Candeias.jpg"
+    },
+    "atendimento": {
+      "texto": "Área pública. Horário de visitação não informado."
+    }
+  },
+  {
+    "id": "way/561268869",
+    "nome": "Mercado He-Man",
+    "lat": -8.10285,
+    "lng": -34.99208,
+    "tipo": "mercadinho",
+    "imagem": {
+      "tipo": "satelite"
+    }
+  },
+  {
+    "id": "way/587968301",
+    "nome": "Praça de Cajueiro Seco",
+    "lat": -8.17171,
+    "lng": -34.93304,
+    "tipo": "praca",
+    "bairro": "Cajueiro Seco",
+    "imagem": {
+      "tipo": "ortofoto"
+    },
+    "atendimento": {
+      "texto": "Área pública. Horário de visitação não informado."
+    }
+  },
+  {
+    "id": "way/590235150",
+    "nome": "Hotel Comodoro",
+    "lat": -8.18557,
+    "lng": -34.95367,
+    "tipo": "motel",
+    "imagem": {
+      "tipo": "manual",
+      "arquivo": "hotel-comodoro.jpg"
+    }
+  },
+  {
+    "id": "way/607435795",
+    "nome": "Multi Shopping Sul",
+    "lat": -8.21852,
+    "lng": -34.929,
+    "tipo": "shopping",
+    "imagem": {
+      "tipo": "manual",
+      "arquivo": "multi-shopping-sul.png"
+    },
+    "atendimento": {
+      "texto": "Segunda a sábado, 7h30 às 19h. Domingo, fechado.",
+      "fonte": "https://www.multishoppingsul.com.br/",
+      "semana": {
+        "0": [],
+        "1": [
+          [
+            "07:30",
+            "19:00"
+          ]
+        ],
+        "2": [
+          [
+            "07:30",
+            "19:00"
+          ]
+        ],
+        "3": [
+          [
+            "07:30",
+            "19:00"
+          ]
+        ],
+        "4": [
+          [
+            "07:30",
+            "19:00"
+          ]
+        ],
+        "5": [
+          [
+            "07:30",
+            "19:00"
+          ]
+        ],
+        "6": [
+          [
+            "07:30",
+            "19:00"
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "id": "way/620663011",
+    "nome": "Praça de Massangana",
+    "lat": -8.15753,
+    "lng": -34.91556,
+    "tipo": "praca",
+    "imagem": {
+      "tipo": "manual",
+      "arquivo": "praca-massangana.png"
+    },
+    "atendimento": {
+      "texto": "Área pública. Horário de visitação não informado."
+    }
+  },
+  {
+    "id": "way/630025913",
+    "nome": "Costa Mar Recife Hotel by Atlantica",
+    "lat": -8.17391,
+    "lng": -34.91638,
+    "tipo": "hotel",
+    "imagem": {
+      "tipo": "manual",
+      "arquivo": "costa-mar-recife-hotel.jpg"
+    },
+    "atendimento": {
+      "texto": "Hospedagem: entrada a partir das 14h e saída até as 12h.",
+      "fonte": "https://www.google.com/travel/hotels/entity/ChoIv_zqyLDNyYqBARoNL2cvMTFiNnhnNzNmehAB"
+    }
+  },
+  {
+    "id": "way/791390434",
+    "nome": "Circo do Tirú",
+    "lat": -8.16694,
+    "lng": -34.91679,
+    "tipo": "circo",
+    "imagem": {
+      "tipo": "divulgacao",
+      "url": "https://jaboataoaqui.com.br/wp-content/uploads/2026/09/jaboatc3a3oaqui_20260902_153100_00004062750538017147867-1024x1024.avif",
+      "pagina": "https://jaboataoaqui.com.br/prefeito-mano-medeiros-visita-montagem-do-circo-do-tiru-em-jaboatao-e-destaca-estreia-de-novo-espetaculo/",
+      "autor": "Jaboatão Aqui Notícias · registro da montagem em Piedade"
+    },
+    "atendimento": {
+      "texto": "Espetáculo itinerante. As sessões variam por temporada. Confirme a programação antes de ir.",
+      "fonte": "https://jaboataoaqui.com.br/prefeito-mano-medeiros-visita-montagem-do-circo-do-tiru-em-jaboatao-e-destaca-estreia-de-novo-espetaculo/"
+    }
+  },
+  {
+    "id": "way/880838560",
+    "nome": "Bar da Charque",
+    "lat": -8.09059,
+    "lng": -35.02852,
+    "tipo": "restaurante",
+    "imagem": {
+      "tipo": "manual",
+      "arquivo": "bar-da-charque.jpg"
+    }
+  },
+  {
+    "id": "way/924600909",
+    "nome": "Mercearia do Biu",
+    "lat": -8.20287,
+    "lng": -34.92397,
+    "tipo": "mercearia",
+    "imagem": {
+      "tipo": "ortofoto"
+    }
+  },
+  {
+    "id": "way/953823250",
+    "nome": "Girasol Center",
+    "lat": -8.20434,
+    "lng": -34.91929,
+    "tipo": "galeria",
+    "imagem": {
+      "tipo": "ortofoto"
+    }
+  },
+  {
+    "id": "way/992043643",
+    "nome": "Shopping Yapoatan",
+    "lat": -8.11305,
+    "lng": -35.02017,
+    "tipo": "shopping",
+    "imagem": {
+      "tipo": "manual",
+      "arquivo": "shopping-yapoatan.png"
+    }
+  }
+]

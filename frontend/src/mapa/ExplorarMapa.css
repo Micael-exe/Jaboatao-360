@@ -109,3 +109,15 @@
 .exp-route-secondary { color: var(--h-mare); border: 1px solid var(--h-borda); border-radius: .5rem; background: white; padding-inline: .6rem; }
 .exp-route-result { padding: .8rem; background: var(--h-espuma); border-radius: .5rem; }
 .exp-side button:focus-visible { outline-offset: -2px; }
+
+.exp-previa-legenda {
+  position: absolute;
+  inset-inline-start: 8px;
+  bottom: 8px;
+  padding: 2px 7px;
+  color: white;
+  background: #12221fe6;
+  border-radius: 4px;
+  font-size: .72rem;
+  pointer-events: none;
+}

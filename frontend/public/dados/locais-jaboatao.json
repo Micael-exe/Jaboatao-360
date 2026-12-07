@@ -1,0 +1,471 @@
+{
+  "municipio": "2607901",
+  "locais": [
+    {
+      "id": "node/14220716760",
+      "nome": "Placa ‘Eu ♡ Jaboatão’",
+      "lat": -8.16972,
+      "lng": -34.91449,
+      "tags": [
+        "Cultura"
+      ],
+      "tipo": "Letreiro turístico",
+      "foto": "https://cdn.portaldeprefeitura.com.br/img/c/1200/628/dn_arquivo/2026/04/whatsapp-image-2026-04-30-at-164745.jpeg",
+      "credito": {
+        "pagina": "https://portaldeprefeitura.com.br/pernambuco/jaboatao-prepara-programacao-especial-pelos-433-anos-da-cidade-com/620363/",
+        "autor": "Portal de Prefeitura · Reprodução/redes sociais",
+        "fonte": "Publicação original"
+      },
+      "horario": "Área pública. Horário de visitação não informado."
+    },
+    {
+      "id": "node/14247130501",
+      "nome": "Mercadinho Melhor Preço",
+      "lat": -8.12656,
+      "lng": -35.02829,
+      "tags": [
+        "Comércio"
+      ],
+      "tipo": "Mercado de bairro",
+      "foto": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-35.0289400%2C-8.1269220%2C-35.0276400%2C-8.1261980&bboxSR=4326&imageSR=3857&size=400%2C225&format=jpg&f=image",
+      "vistaAerea": true,
+      "credito": {
+        "autor": "Esri, Vantor, Earthstar Geographics e colaboradores GIS",
+        "fonte": "World Imagery",
+        "pagina": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9"
+      }
+    },
+    {
+      "id": "node/5304056455",
+      "nome": "Feirinha de Candeias",
+      "lat": -8.21318,
+      "lng": -34.92063,
+      "tags": [
+        "Comércio"
+      ],
+      "tipo": "Feira",
+      "foto": "/dados/fotos/feirinha-candeias.jpg",
+      "credito": {
+        "fonte": "Seleção da equipe"
+      },
+      "horario": "Terça-feira, 17h às 23h, segundo o cadastro comunitário. Confirme a edição antes de ir.",
+      "fonteHorario": "https://mapcarta.com/pt/N5304056455",
+      "horarios": {
+        "2": [
+          [
+            "17:00",
+            "23:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "node/5305279874",
+      "nome": "Galeria Acanto",
+      "lat": -8.21326,
+      "lng": -34.9215,
+      "tags": [
+        "Shopping"
+      ],
+      "tipo": "Galeria comercial",
+      "foto": "https://esigportal2.recife.pe.gov.br/image/rest/services/Planejamento/MDORTOFOTO2015_PE3D/ImageServer/exportImage?bbox=-34.9221500%2C-8.2136219%2C-34.9208500%2C-8.2128981&bboxSR=4326&imageSR=3857&size=400%2C225&format=jpg&f=image",
+      "vistaAerea": true,
+      "credito": {
+        "autor": "Governo de Pernambuco · levantamento de 2015",
+        "fonte": "PE3D",
+        "pagina": "https://esigportal2.recife.pe.gov.br/image/rest/services/Planejamento/MDORTOFOTO2015_PE3D/ImageServer"
+      }
+    },
+    {
+      "id": "node/6219765385",
+      "nome": "Dallas Motel",
+      "lat": -8.15672,
+      "lng": -34.9235,
+      "tags": [
+        "Hospedagem"
+      ],
+      "tipo": "Motel",
+      "foto": "https://esigportal2.recife.pe.gov.br/image/rest/services/Planejamento/MDORTOFOTO2015_PE3D/ImageServer/exportImage?bbox=-34.9241500%2C-8.1570819%2C-34.9228500%2C-8.1563581&bboxSR=4326&imageSR=3857&size=400%2C225&format=jpg&f=image",
+      "vistaAerea": true,
+      "credito": {
+        "autor": "Governo de Pernambuco · levantamento de 2015",
+        "fonte": "PE3D",
+        "pagina": "https://esigportal2.recife.pe.gov.br/image/rest/services/Planejamento/MDORTOFOTO2015_PE3D/ImageServer"
+      }
+    },
+    {
+      "id": "node/8222051106",
+      "nome": "Shopping Cell",
+      "lat": -8.14321,
+      "lng": -34.96728,
+      "tags": [
+        "Comércio"
+      ],
+      "tipo": "Loja de eletrônicos",
+      "foto": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-34.9679300%2C-8.1435719%2C-34.9666300%2C-8.1428481&bboxSR=4326&imageSR=3857&size=400%2C225&format=jpg&f=image",
+      "vistaAerea": true,
+      "credito": {
+        "autor": "Esri, Vantor, Earthstar Geographics e colaboradores GIS",
+        "fonte": "World Imagery",
+        "pagina": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9"
+      }
+    },
+    {
+      "id": "way/152294615",
+      "nome": "Shopping Guararapes",
+      "lat": -8.16775,
+      "lng": -34.91907,
+      "tags": [
+        "Shopping"
+      ],
+      "tipo": "Shopping",
+      "foto": "/dados/fotos/shopping-guararapes.png",
+      "credito": {
+        "fonte": "Seleção da equipe"
+      },
+      "bairro": "Piedade",
+      "horario": "Segunda a sábado, 9h às 22h. Domingo, 12h às 21h. Feriados seguem programação própria.",
+      "fonteHorario": "https://www.shopping-guararapes.com/horarios",
+      "horarios": {
+        "0": [
+          [
+            "12:00",
+            "21:00"
+          ]
+        ],
+        "1": [
+          [
+            "09:00",
+            "22:00"
+          ]
+        ],
+        "2": [
+          [
+            "09:00",
+            "22:00"
+          ]
+        ],
+        "3": [
+          [
+            "09:00",
+            "22:00"
+          ]
+        ],
+        "4": [
+          [
+            "09:00",
+            "22:00"
+          ]
+        ],
+        "5": [
+          [
+            "09:00",
+            "22:00"
+          ]
+        ],
+        "6": [
+          [
+            "09:00",
+            "22:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "way/543604059",
+      "nome": "The Garden Open Mall",
+      "lat": -8.16094,
+      "lng": -34.91302,
+      "tags": [
+        "Shopping"
+      ],
+      "tipo": "Shopping",
+      "foto": "/dados/fotos/the-garden-open-mall.jpg",
+      "credito": {
+        "fonte": "Seleção da equipe"
+      },
+      "horario": "9h às 19h. O guia municipal não especifica os dias da semana.",
+      "fonteHorario": "https://viver.jaboatao.pe.gov.br/turismo/onde-ir/compras"
+    },
+    {
+      "id": "way/543606214",
+      "nome": "Mix Center Galeria",
+      "lat": -8.16264,
+      "lng": -34.91356,
+      "tags": [
+        "Shopping"
+      ],
+      "tipo": "Galeria comercial",
+      "foto": "https://esigportal2.recife.pe.gov.br/image/rest/services/Planejamento/MDORTOFOTO2015_PE3D/ImageServer/exportImage?bbox=-34.9142100%2C-8.1630019%2C-34.9129100%2C-8.1622781&bboxSR=4326&imageSR=3857&size=400%2C225&format=jpg&f=image",
+      "vistaAerea": true,
+      "credito": {
+        "autor": "Governo de Pernambuco · levantamento de 2015",
+        "fonte": "PE3D",
+        "pagina": "https://esigportal2.recife.pe.gov.br/image/rest/services/Planejamento/MDORTOFOTO2015_PE3D/ImageServer"
+      }
+    },
+    {
+      "id": "way/543607001",
+      "nome": "Vip Point",
+      "lat": -8.16608,
+      "lng": -34.91416,
+      "tags": [
+        "Shopping"
+      ],
+      "tipo": "Galeria comercial",
+      "foto": "/dados/fotos/vip-point.jpg",
+      "credito": {
+        "fonte": "Seleção da equipe"
+      }
+    },
+    {
+      "id": "way/543607003",
+      "nome": "Centro Empresarial Júlio e Rosa",
+      "lat": -8.16665,
+      "lng": -34.9148,
+      "tags": [
+        "Comércio"
+      ],
+      "tipo": "Centro empresarial",
+      "foto": "/dados/fotos/centro-empresarial.jpg",
+      "credito": {
+        "fonte": "Seleção da equipe"
+      }
+    },
+    {
+      "id": "way/549249466",
+      "nome": "Praia de Candeias",
+      "lat": -8.20396,
+      "lng": -34.91808,
+      "tags": [
+        "Praia"
+      ],
+      "tipo": "Praia",
+      "foto": "/dados/fotos/way-549249466.jpg",
+      "credito": {
+        "autor": "Bruno Stanly",
+        "licenca": "Public domain",
+        "urlLicenca": "https://creativecommons.org/publicdomain/mark/1.0/",
+        "pagina": "https://commons.wikimedia.org/wiki/File:Praia_de_Candeias.jpg",
+        "fonte": "Wikimedia Commons"
+      },
+      "horario": "Área pública. Horário de visitação não informado."
+    },
+    {
+      "id": "way/561268869",
+      "nome": "Mercado He-Man",
+      "lat": -8.10285,
+      "lng": -34.99208,
+      "tags": [
+        "Comércio"
+      ],
+      "tipo": "Mercado de bairro",
+      "foto": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=-34.9927300%2C-8.1032120%2C-34.9914300%2C-8.1024880&bboxSR=4326&imageSR=3857&size=400%2C225&format=jpg&f=image",
+      "vistaAerea": true,
+      "credito": {
+        "autor": "Esri, Vantor, Earthstar Geographics e colaboradores GIS",
+        "fonte": "World Imagery",
+        "pagina": "https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9"
+      }
+    },
+    {
+      "id": "way/587968301",
+      "nome": "Praça de Cajueiro Seco",
+      "lat": -8.17171,
+      "lng": -34.93304,
+      "tags": [
+        "Parque"
+      ],
+      "tipo": "Praça",
+      "foto": "https://esigportal2.recife.pe.gov.br/image/rest/services/Planejamento/MDORTOFOTO2015_PE3D/ImageServer/exportImage?bbox=-34.9336900%2C-8.1720719%2C-34.9323900%2C-8.1713481&bboxSR=4326&imageSR=3857&size=400%2C225&format=jpg&f=image",
+      "vistaAerea": true,
+      "credito": {
+        "autor": "Governo de Pernambuco · levantamento de 2015",
+        "fonte": "PE3D",
+        "pagina": "https://esigportal2.recife.pe.gov.br/image/rest/services/Planejamento/MDORTOFOTO2015_PE3D/ImageServer"
+      },
+      "bairro": "Cajueiro Seco",
+      "horario": "Área pública. Horário de visitação não informado."
+    },
+    {
+      "id": "way/590235150",
+      "nome": "Hotel Comodoro",
+      "lat": -8.18557,
+      "lng": -34.95367,
+      "tags": [
+        "Hospedagem"
+      ],
+      "tipo": "Motel",
+      "foto": "/dados/fotos/hotel-comodoro.jpg",
+      "credito": {
+        "fonte": "Seleção da equipe"
+      }
+    },
+    {
+      "id": "way/607435795",
+      "nome": "Multi Shopping Sul",
+      "lat": -8.21852,
+      "lng": -34.929,
+      "tags": [
+        "Shopping"
+      ],
+      "tipo": "Shopping",
+      "foto": "/dados/fotos/multi-shopping-sul.png",
+      "credito": {
+        "fonte": "Seleção da equipe"
+      },
+      "horario": "Segunda a sábado, 7h30 às 19h. Domingo, fechado.",
+      "fonteHorario": "https://www.multishoppingsul.com.br/",
+      "horarios": {
+        "0": [],
+        "1": [
+          [
+            "07:30",
+            "19:00"
+          ]
+        ],
+        "2": [
+          [
+            "07:30",
+            "19:00"
+          ]
+        ],
+        "3": [
+          [
+            "07:30",
+            "19:00"
+          ]
+        ],
+        "4": [
+          [
+            "07:30",
+            "19:00"
+          ]
+        ],
+        "5": [
+          [
+            "07:30",
+            "19:00"
+          ]
+        ],
+        "6": [
+          [
+            "07:30",
+            "19:00"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "way/620663011",
+      "nome": "Praça de Massangana",
+      "lat": -8.15753,
+      "lng": -34.91556,
+      "tags": [
+        "Parque"
+      ],
+      "tipo": "Praça",
+      "foto": "/dados/fotos/praca-massangana.png",
+      "credito": {
+        "fonte": "Seleção da equipe"
+      },
+      "horario": "Área pública. Horário de visitação não informado."
+    },
+    {
+      "id": "way/630025913",
+      "nome": "Costa Mar Recife Hotel by Atlantica",
+      "lat": -8.17391,
+      "lng": -34.91638,
+      "tags": [
+        "Hospedagem"
+      ],
+      "tipo": "Hotel",
+      "foto": "/dados/fotos/costa-mar-recife-hotel.jpg",
+      "credito": {
+        "fonte": "Seleção da equipe"
+      },
+      "horario": "Hospedagem: entrada a partir das 14h e saída até as 12h.",
+      "fonteHorario": "https://www.google.com/travel/hotels/entity/ChoIv_zqyLDNyYqBARoNL2cvMTFiNnhnNzNmehAB"
+    },
+    {
+      "id": "way/791390434",
+      "nome": "Circo do Tirú",
+      "lat": -8.16694,
+      "lng": -34.91679,
+      "tags": [
+        "Cultura"
+      ],
+      "tipo": "Circo itinerante",
+      "foto": "https://jaboataoaqui.com.br/wp-content/uploads/2026/09/jaboatc3a3oaqui_20260902_153100_00004062750538017147867-1024x1024.avif",
+      "credito": {
+        "pagina": "https://jaboataoaqui.com.br/prefeito-mano-medeiros-visita-montagem-do-circo-do-tiru-em-jaboatao-e-destaca-estreia-de-novo-espetaculo/",
+        "autor": "Jaboatão Aqui Notícias · registro da montagem em Piedade",
+        "fonte": "Publicação original"
+      },
+      "horario": "Espetáculo itinerante. As sessões variam por temporada. Confirme a programação antes de ir.",
+      "fonteHorario": "https://jaboataoaqui.com.br/prefeito-mano-medeiros-visita-montagem-do-circo-do-tiru-em-jaboatao-e-destaca-estreia-de-novo-espetaculo/"
+    },
+    {
+      "id": "way/880838560",
+      "nome": "Bar da Charque",
+      "lat": -8.09059,
+      "lng": -35.02852,
+      "tags": [
+        "Restaurante"
+      ],
+      "tipo": "Restaurante",
+      "foto": "/dados/fotos/bar-da-charque.jpg",
+      "credito": {
+        "fonte": "Seleção da equipe"
+      }
+    },
+    {
+      "id": "way/924600909",
+      "nome": "Mercearia do Biu",
+      "lat": -8.20287,
+      "lng": -34.92397,
+      "tags": [
+        "Comércio"
+      ],
+      "tipo": "Mercearia",
+      "foto": "https://esigportal2.recife.pe.gov.br/image/rest/services/Planejamento/MDORTOFOTO2015_PE3D/ImageServer/exportImage?bbox=-34.9246200%2C-8.2032319%2C-34.9233200%2C-8.2025081&bboxSR=4326&imageSR=3857&size=400%2C225&format=jpg&f=image",
+      "vistaAerea": true,
+      "credito": {
+        "autor": "Governo de Pernambuco · levantamento de 2015",
+        "fonte": "PE3D",
+        "pagina": "https://esigportal2.recife.pe.gov.br/image/rest/services/Planejamento/MDORTOFOTO2015_PE3D/ImageServer"
+      }
+    },
+    {
+      "id": "way/953823250",
+      "nome": "Girasol Center",
+      "lat": -8.20434,
+      "lng": -34.91929,
+      "tags": [
+        "Shopping"
+      ],
+      "tipo": "Galeria comercial",
+      "foto": "https://esigportal2.recife.pe.gov.br/image/rest/services/Planejamento/MDORTOFOTO2015_PE3D/ImageServer/exportImage?bbox=-34.9199400%2C-8.2047019%2C-34.9186400%2C-8.2039781&bboxSR=4326&imageSR=3857&size=400%2C225&format=jpg&f=image",
+      "vistaAerea": true,
+      "credito": {
+        "autor": "Governo de Pernambuco · levantamento de 2015",
+        "fonte": "PE3D",
+        "pagina": "https://esigportal2.recife.pe.gov.br/image/rest/services/Planejamento/MDORTOFOTO2015_PE3D/ImageServer"
+      }
+    },
+    {
+      "id": "way/992043643",
+      "nome": "Shopping Yapoatan",
+      "lat": -8.11305,
+      "lng": -35.02017,
+      "tags": [
+        "Shopping"
+      ],
+      "tipo": "Shopping",
+      "foto": "/dados/fotos/shopping-yapoatan.png",
+      "credito": {
+        "fonte": "Seleção da equipe"
+      }
+    }
+  ]
+}
