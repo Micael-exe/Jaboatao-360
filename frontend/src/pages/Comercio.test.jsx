@@ -51,13 +51,9 @@ describe('Tela de Comércio local', () => {
     expect(snapshot().dados.favoritos_comercio).toEqual(['c-1'])
   })
 
-  it('adiciona um local ao roteiro e mostra o atalho', async () => {
-    const user = userEvent.setup()
+  it('encaminha à seleção real sem inserir o estabelecimento demonstrativo no rascunho', () => {
     renderComercio()
-    await user.click(screen.getAllByRole('button', { name: '+ Adicionar ao roteiro' })[0])
-
-    expect(screen.getByRole('button', { name: '✓ Adicionado!' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Ver roteiro/ })).toHaveAttribute('href', '/roteiros?modo=manual')
-    expect(snapshot().dados.rascunho.paradas).toHaveLength(1)
+    expect(screen.getAllByRole('link',{name:'Escolher paradas reais em Roteiros'})[0]).toHaveAttribute('href','/roteiros?modo=manual')
+    expect(snapshot().dados.rascunho.paradas).toHaveLength(0)
   })
 })

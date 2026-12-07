@@ -6,69 +6,15 @@ Em **Roteiros → Descobrir lugares e montar roteiro**, a pessoa filtra os inter
 
 Prepare o MySQL, aplique as migrações e inicie a API e o frontend seguindo os [primeiros passos do README](../README.md#primeiros-passos). Entre com uma conta cadastrada para acessar o mapa.
 
-Abra o endereço indicado pelo Vite e acesse **Roteiros → Descobrir lugares e montar roteiro** para o planejamento ou **Mapa** para explorar a cidade. A página Mapa carrega os 23 pontos reais do arquivo público. Em Roteiros, deixar `VITE_MAPA_LOCAIS_URL` em branco mantém o catálogo de demonstração. A rede neural também já acompanha o código e roda no navegador. A conexão com a internet permite carregar as fotos externas, o mapa do OpenStreetMap e as rotas do OSRM.
+Abra o endereço do Vite e entre em **Roteiros → Descobrir lugares e montar roteiro**. Marque **Sim** em **Praias** e escolha a Praia de Candeias. Como é a única praia do catálogo atual, aceitar o cartão leva diretamente à partida. Use o GPS ou **Escolher no mapa** para gerar o percurso. Durante o dia, confira a visita e o aviso de horário fictício. Se já passou da faixa de visitação, o motivo aparece em **Fora do trajeto**.
 
-Para conferir o fluxo durante o dia, marque **Sim** em **Praias**, clique em **Ver lugares** e escolha duas fotos com **Quero visitar**. Clique em **Montar roteiro**, selecione **Escolher no mapa**, marque um ponto próximo às praias e clique em **Gerar roteiro**. O mapa e a lista devem mostrar a mesma ordem. Para usar o GPS, abra o site em HTTPS ou em `localhost` e permita o acesso à localização.
+## Catálogo e serviço de rotas
 
-## Como conectar os locais da equipe
-
-Copie `frontend/.env.example` para `frontend/.env.local` e defina as variáveis conforme o ambiente.
-
-| Variável | O que configurar |
-| --- | --- |
-| `VITE_MAPA_LOCAIS_URL` | Recurso JSON do planejador de Roteiros. Use `/dados/locais-jaboatao.json` para carregar o mesmo catálogo da página Mapa. Se estiver em outro domínio, a API precisa permitir a leitura pelo navegador do site (CORS). |
-| `VITE_MAPA_OSRM_URL` | Endereço base do servidor que calcula os trajetos. A demonstração já usa um servidor público. Para usar uma instância própria, ela deve ter cobertura de Jaboatão e oferecer os serviços `table` e `route` com o perfil `driving`. |
-
-A API pode devolver uma lista ou um objeto com a lista na chave `locais`. Cada lugar precisa de um `id`, um `nome`, uma lista de `tags` e coordenadas numéricas em `lat` e `lng`. O exemplo abaixo representa um museu fictício.
-
-```json
-[
-  {
-    "id": "museu-exemplo",
-    "nome": "Museu de exemplo",
-    "tags": ["Museu"],
-    "lat": -8.17,
-    "lng": -34.92,
-    "foto": "/fotos/museu.webp",
-    "duracaoMin": 30,
-    "horarios": {
-      "0": [],
-      "1": [["10:00", "14:00"]],
-      "2": [["10:00", "14:00"]],
-      "3": [["10:00", "14:00"]],
-      "4": [["10:00", "14:00"]],
-      "5": [["10:00", "14:00"]],
-      "6": [["12:00", "15:00"]]
-    }
-  }
-]
-```
-
-Use em `foto` a imagem escolhida pela equipe. Um caminho relativo é resolvido a partir da URL da API. Em `horarios`, os dias vão de `0` (domingo) a `6` (sábado). Uma lista vazia indica que o local fecha naquele dia. Um dia omitido aparece como **Horário a confirmar**. Para uma pausa de almoço, envie dois intervalos no mesmo dia.
-
-Depois de mudar as variáveis, reinicie `npm run dev`. Para publicar, defina as variáveis no ambiente de compilação e execute `npm run build` na pasta `frontend`.
+Mapa e Roteiros carregam o arquivo público `/dados/locais-jaboatao.json`. A descoberta, as sugestões e o editor manual usam os mesmos identificadores, coordenadas e imagens. A instalação local e a publicação na Vercel seguem o mesmo fluxo. A antiga variável `VITE_MAPA_LOCAIS_URL` pode ser removida. `VITE_MAPA_OSRM_URL` continua opcional para definir o serviço de rotas de carro com suporte a `table` e `route`.
 
 ## 1. Filtrar por interesse
 
-A primeira tela terá o título **Filtro de interesses** e a instrução **“Marque Sim para o que te interessa neste passeio e Não para o que prefere deixar de fora.”** Cada linha terá duas opções. Marcar uma delas substituirá a resposta anterior apenas naquela linha.
-
-| Interesse | Tenho interesse | Prefiro deixar de fora |
-| --- | --- | --- |
-| Praias | ( ) Sim | ( ) Não |
-| Shoppings | ( ) Sim | ( ) Não |
-| Museus | ( ) Sim | ( ) Não |
-| Artesanato | ( ) Sim | ( ) Não |
-| Restaurantes | ( ) Sim | ( ) Não |
-| Bares | ( ) Sim | ( ) Não |
-| Outros | ( ) Sim | ( ) Não |
-
-**Outros** reúne as categorias de interesse cadastradas na API que vão além das seis listadas. Se a equipe cadastrar **Parques**, por exemplo, marcar **Sim** em **Outros** permitirá ver fotos de parques. Novas categorias de interesse entrarão nesse grupo automaticamente.
-
-**Regras propostas para o filtro.** Todas as linhas começarão em branco. Com pelo menos um **Sim**, a pessoa poderá tocar em **Ver lugares**. Uma categoria em branco ficará sem preferência. Se todas estiverem em branco ou marcadas como **Não**, a tela orientará a pessoa a marcar ao menos um interesse para ver as fotos.
-
-Cada categoria corresponderá a uma tag no back-end. A resposta em **Outros** valerá para todas as categorias desse grupo. Para aparecer nos cartões, um lugar deverá ter ao menos uma tag marcada como **Sim**. Uma tag marcada como **Não** excluirá o lugar deste passeio, inclusive quando ele tiver outra tag marcada como **Sim**. Por exemplo, quem marcar **Sim** para Museus e Artesanato e **Não** para Bares verá museus e feiras de artesanato. Um museu também classificado como artesanato aparecerá uma única vez. Um local classificado como artesanato e bar ficará fora da lista.
-
-Se nenhum lugar atender às respostas, o mapa manterá as escolhas e oferecerá **Alterar interesses**. Se a API falhar, a tela oferecerá **Tentar novamente** com as mesmas respostas.
+O filtro apresenta apenas categorias que contêm locais. Marque ao menos um **Sim**. Um **Não** exclui os locais daquela categoria, inclusive quando pertencem a outra categoria escolhida. Por exemplo, **Comércio** inclui shoppings e restaurantes; marcar **Comércio** como Sim e **Shoppings** como Não exclui os shoppings. Uma falha no carregamento permite tentar novamente.
 
 ## 2. Escolher pelas fotos e decidir quando parar
 
@@ -109,7 +55,7 @@ A rede neural receberá o ponto de partida, a data e a hora de saída e os lugar
 3. **Conferir se a visita cabe inteira.** No sábado, uma chegada às 11:50 permitirá sugerir o início às 12:00, com dez minutos de espera. Para uma visita de meia hora, o último início possível será às 14:30. Às 14:45 o museu ainda estará aberto, mas restarão apenas 15 minutos. Nesse caso, o serviço tentará antecipar a parada. Se houver uma pausa no funcionamento, a visita deverá caber inteira em um dos períodos abertos. A saída de cada parada servirá de base para calcular a próxima chegada.
 4. **Escolher a sequência.** A prioridade proposta é acomodar o maior número de lugares escolhidos enquanto estiverem abertos. Entre sequências que atendam ao mesmo número de lugares, terá preferência a de menor tempo somado de deslocamento e espera.
 
-Aqui, **horário sugerido** significa a hora de iniciar a visita que melhor se encaixa naquele passeio. A indicação levará em conta as paradas anteriores e o funcionamento do local. Quando faltar o horário de um lugar, ele aparecerá entre os escolhidos com **Horário a confirmar**. Quando houver horário conhecido, mas nenhuma visita couber no período aberto, a tela mostrará o motivo ao lado do lugar. Assim, a pessoa saberá o que aconteceu com cada escolha.
+Aqui, **horário sugerido** significa a hora de iniciar a visita que melhor se encaixa naquele passeio. A indicação levará em conta as paradas anteriores e o funcionamento do local. Nos dias sem faixa publicada, a estimativa por categoria aparece com **Horário fictício**. Quando houver horário conhecido, mas nenhuma visita couber no período aberto, a tela mostrará o motivo ao lado do lugar. Assim, a pessoa saberá o que aconteceu com cada escolha.
 
 ## 5. Ler o resultado no mapa
 
@@ -238,6 +184,10 @@ Inclua a foto, a seleção e o JSON gerado no mesmo commit. O build da Vercel di
 
 Em **Mapa**, selecione o destino, marque a partida ou use o GPS e clique em **Traçar rota de carro**. O OSRM calcula até a via acessível próxima ao ponto. Em shoppings e praças, o fim da linha pode ficar junto à rua enquanto o ícone fica dentro da área do local.
 
-Em **Roteiros → Descobrir lugares e montar roteiro**, para usar esses mesmos pontos, defina `VITE_MAPA_LOCAIS_URL=/dados/locais-jaboatao.json` em `frontend/.env.local` e reinicie o Vite. Na Vercel, use o mesmo valor nas variáveis do frontend e gere um novo deploy. O planejamento considera as faixas semanais documentadas do Shopping Guararapes, do Multi Shopping Sul e da Feirinha de Candeias. Os dias sem informação ficam **a confirmar**. Isso permite traçar um caminho até qualquer ponto no Mapa e reservar horários no roteiro quando há dados suficientes.
+Em **Roteiros**, os 23 pontos já estão disponíveis no editor e na descoberta. Nas sugestões, **Um dia na orla** reúne a Praia de Candeias, a Feirinha e o letreiro. Cada parada conserva a foto do Mapa ou a identificação de vista aérea. A rota de carro continua usando as coordenadas originais.
+
+Os horários publicados do Shopping Guararapes e do Multi Shopping Sul, inclusive o domingo fechado deste último, são preservados. A Feirinha tem faixa publicada na terça; nos demais dias o aviso identifica as faixas simuladas. Para locais sem semana publicada, o planejador usa faixas fictícias por categoria, como 06:00–17:30 para praia e 11:00–22:00 para gastronomia. O Garden conserva a faixa divulgada de 09:00–19:00 com os dias indicados como fictícios. Esses valores servem apenas ao planejamento e não alteram a ficha do Mapa.
+
+O editor permite conferir os dias individualmente em **Horários da semana**. O resumo do roteiro salvo usa a data do passeio para identificar paradas com horário fictício. A hora digitada pela pessoa é o início desejado da visita. Ao reutilizar um roteiro antigo, a Praia de Candeias é reconhecida pelo identificador atual. Os demais destinos ausentes continuam no histórico, sinalizados como **Catálogo anterior** e disponíveis para substituição no editor.
 
 **Conferência realizada.** De uma partida em Piedade (`-8.17510, -34.91660`), o serviço devolveu geometria pelas ruas, distância e duração para os 23 destinos. No planejador, uma partida simulada às 15h30 de terça-feira gerou três trechos reais na ordem Shopping Guararapes → Multi Shopping Sul → Feirinha de Candeias. A disponibilidade futura das rotas depende do serviço OSRM.

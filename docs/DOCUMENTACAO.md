@@ -1423,3 +1423,9 @@ A exploração passou a usar 23 locais de Jaboatão dos Guararapes identificados
 A primeira tentativa de ampliar o catálogo com `atualizar-locais.mjs` importou lojas individuais de um mesmo centro comercial, concentrou marcadores e trouxe poucas fotografias. A importação ficou suspensa. O comando atual de curadoria trabalha sobre a lista fixa de 23 pontos.
 
 A equipe selecionou 11 imagens para substituir nove vistas aéreas e duas fotos anteriores. O mapa identifica as nove vistas aéreas restantes e conserva os créditos das demais fontes. Os horários publicados com dia e faixa de atendimento também podem ser lidos pelo planejador de visitas. O [manual do mapa](MAPA_INTERATIVO.md#manutenção-dos-23-locais-reais) explica a manutenção dos arquivos e a conferência dos trajetos.
+
+## 28. Catálogo real na montagem de roteiros
+
+A descoberta por interesses, o editor manual e os roteiros temáticos usam os mesmos pontos e imagens da página Mapa. Os atalhos da vitrine de Comércio levam ao editor para escolher uma parada real. Roteiros antigos continuam acessíveis pelo nome original.
+
+O planejador completa somente os dias sem informação. A indicação **Horário fictício** acompanha a escolha e a consulta das visitas. O MySQL já aceita identificador externo e nome do local em cada parada; a atualização dispensa migração. O [manual do mapa](MAPA_INTERATIVO.md#trajetos-com-os-pontos-reais) descreve as regras por dia e a reutilização dos roteiros.

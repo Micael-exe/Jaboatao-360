@@ -1,5 +1,8 @@
+import { readFileSync } from 'node:fs'
 import { vi } from 'vitest'
 import { receberConta } from '../data/banco'
+
+export const catalogoPublicado = JSON.parse(readFileSync('public/dados/locais-jaboatao.json','utf8'))
 
 export function exemplo(conta={}) {
   return {contaId:'id-teste',revisao:0,dados:{
@@ -11,6 +14,7 @@ export function exemplo(conta={}) {
 export function simularConta(conta) {
   receberConta(exemplo(conta))
   vi.stubGlobal('fetch',vi.fn(async (url,op)=>{
+    if (url==='/dados/locais-jaboatao.json') return Response.json(catalogoPublicado)
     if (url==='/api/dados') return {ok:true,json:async()=>({revisao:JSON.parse(op.body).revisao+1})}
     if (url==='/api/sair') return {ok:true,json:async()=>({})}
     throw new Error('Chamada inesperada '+url)

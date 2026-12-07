@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { filtrarLocais, lerCatalogo } from './catalogo'
+import { categoriasPresentes, filtrarLocais, horarioFicticio, prepararLocal } from './catalogo'
+import { catalogoPublicado } from '../test/conta'
+import { montarCatalogo } from './explorar-dados'
 import { agoraEmJaboatao, janelas, situacao } from './horarios'
 import { planejar, preparar } from './planejar'
 import { gerarRoteiro } from './rotas'
@@ -13,19 +15,20 @@ const sexta = new Date('2026-11-20T16:00:00Z')
 afterEach(() => vi.unstubAllGlobals())
 
 describe('catálogo e interesses', () => {
-  it('reúne as tags aceitas, exclui qualquer veto e inclui novas categorias em Outros', () => {
-    const parque = { ...feira, id: 'P', tags: ['Parque'] }
-    expect(filtrarLocais([museu, feira, parque], { Museus: 'sim', Artesanato: 'nao', Outros: 'sim' })).toEqual([parque])
-    expect(filtrarLocais([museu], { Museus: 'sim', Artesanato: 'sim' })).toEqual([museu])
-    expect(filtrarLocais([parque], {})).toEqual([])
+  const reais = montarCatalogo(catalogoPublicado.locais, []).map(prepararLocal)
+  it('oferece os mesmos IDs, coordenadas e fotos do Mapa em categorias existentes', () => {
+    expect(reais.map(({id,lat,lng,foto})=>[id,lat,lng,foto])).toEqual(catalogoPublicado.locais.map(l=>[l.id,l.lat,l.lng,l.foto]))
+    expect(categoriasPresentes(reais)).not.toContain('museu')
+    expect(filtrarLocais(reais,{praia:'sim',shopping:'nao'}).map(l=>l.nome)).toEqual(['Praia de Candeias'])
   })
-  it('deduplica IDs e resolve a foto relativa ao endereço da API', () => {
-    const registro = { ...museu, foto: './foto.jpg' }
-    const locais = lerCatalogo({ locais: [registro, { ...registro, tags: ['Bar'] }] }, 'https://exemplo.test/api/locais')
-    expect(locais).toHaveLength(1)
-    expect(locais[0].foto).toBe('https://exemplo.test/api/foto.jpg')
-    expect(filtrarLocais(locais, { Museus: 'sim', Bares: 'nao' })).toEqual([])
-    expect(() => lerCatalogo([{ ...museu, lng: null }])).toThrow()
+  it('distingue os turnos publicados, o fechamento e os horários fictícios por dia', () => {
+    const feira = reais.find(l=>l.tipo==='Feira'), multi = reais.find(l=>l.nome==='Multi Shopping Sul')
+    expect(janelas(feira.horarios,2)).toEqual([[1020,1380]])
+    expect(horarioFicticio(feira,'2026-12-08')).toBe(false)
+    expect(horarioFicticio(feira,'2026-12-09')).toBe(true)
+    expect(multi.horarios[0]).toEqual([])
+    expect(horarioFicticio(multi,'2026-12-06')).toBe(false)
+    expect(reais.every(l=>Array.from({length:7},(_,dia)=>janelas(l.horarios,dia)).every(Array.isArray))).toBe(true)
   })
 })
 describe('visitas no horário de Jaboatão', () => {

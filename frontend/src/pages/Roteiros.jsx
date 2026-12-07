@@ -1,10 +1,13 @@
 import PaginaGuia from '../components/PaginaGuia'
 import DescobrirRoteiro from '../mapa/DescobrirRoteiro'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { aguardarGravacao } from '../data/banco'
 import useDadosConta from '../hooks/useLocalStorage'
-import { catalogo, buscarItem } from '../data/dados'
+import { buscarItem } from '../data/dados'
+import { carregarLocais, categoriasPresentes, horarioFicticio, idAtual } from '../mapa/catalogo'
+import { CATEGORIAS } from '../mapa/explorar-dados'
+import { Semana } from '../mapa/DetalheParada'
 
 const rascunhoVazio = { id: null, nome: '', data: '', paradas: [] }
 
@@ -22,11 +25,29 @@ export default function Roteiros() {
     setParametros({ modo: 'manual' }, { replace: true })
     requestAnimationFrame(() => destino.current?.focus())
   }
-  const [filtro, setFiltro] = useState('Todos')
+  const [filtro, setFiltro] = useState('todos')
   const [mensagem, setMensagem] = useState('')
 
-  const filtros = ['Todos', 'Atrativo', 'Comércio']
-  const itensFiltrados = catalogo.filter((i) => filtro === 'Todos' || i.origem === filtro)
+  const [catalogo, setCatalogo] = useState([])
+  const [estadoCatalogo, setEstadoCatalogo] = useState('carregando')
+  const [tentativa, repetir] = useState(0)
+  useEffect(() => {
+    const controle = new AbortController()
+    carregarLocais(controle.signal).then(locais => {
+      if (!controle.signal.aborted) { setCatalogo(locais); setEstadoCatalogo('pronto') }
+    }).catch(() => {
+      if (!controle.signal.aborted) setEstadoCatalogo('erro')
+    })
+    return () => controle.abort()
+  }, [tentativa])
+  const filtros = ['todos', ...categoriasPresentes(catalogo)]
+  const itensFiltrados = catalogo.filter(item => filtro === 'todos' || item.cats.includes(filtro))
+  function localDaParada(parada) {
+    const atual = catalogo.find(item => item.id === idAtual(parada.ref))
+    return atual ?? {nome: parada.nomeMapa || buscarItem(parada.ref)?.nome || parada.ref,
+      anterior: estadoCatalogo === 'pronto'}
+  }
+
 
   const avisar = (texto) => {
     setMensagem(texto)
@@ -35,9 +56,9 @@ export default function Roteiros() {
 
   const atualizar = (campos) => setRascunho((r) => ({ ...r, ...campos }))
 
-  const adicionarParada = (ref) => {
-    const uid = `${ref}-${novoId()}`
-    setRascunho((r) => ({ ...r, paradas: [...r.paradas, { uid, ref, hora: '' }] }))
+  const adicionarParada = (item) => {
+    const uid = novoId()
+    setRascunho((r) => ({ ...r, paradas: [...r.paradas, { uid, ref:item.id, nomeMapa:item.nome, hora:'' }] }))
   }
 
   const removerParada = (uid) =>
@@ -95,6 +116,9 @@ export default function Roteiros() {
         Seus roteiros e o rascunho ficam salvos na sua conta.
       </p>
 
+      {estadoCatalogo === 'carregando' && <p role="status">Carregando locais do Mapa…</p>}
+      {estadoCatalogo === 'erro' && <p role="alert">Não foi possível carregar os locais do Mapa. <button type="button" className="map-link" onClick={() => { setEstadoCatalogo('carregando'); repetir(n=>n+1) }}>Tentar novamente</button></p>}
+
       {manual ? <>
       <div className="route-back"><button type="button" onClick={() => setParametros({}, { replace: true })}>← Escolher outro modo de roteiro</button></div>
       <div className="guia-colunas">
@@ -109,7 +133,7 @@ export default function Roteiros() {
                 aria-pressed={filtro === f}
                 className={`chip ${filtro === f ? 'chip-on' : ''}`}
               >
-                {f}
+                {CATEGORIAS[f]}
               </button>
             ))}
           </div>
@@ -120,14 +144,17 @@ export default function Roteiros() {
                 key={item.id}
                 className="guia-parada"
               >
+                {item.foto && <img width="64" height="48" className="w-16 h-12 rounded object-cover" src={item.foto} loading="lazy" alt={item.vistaAerea ? 'Vista aérea de '+item.nome : item.nome} onError={e => {e.currentTarget.hidden=true}}/>}
                 <div className="flex-1 min-w-0">
                   <p className="font-semibold text-gray-800 text-sm break-words">{item.nome}</p>
                   <p className="text-xs text-gray-500">
-                    {item.origem} · {item.categoria}
+                    {item.tipo}{item.vistaAerea && ' · Vista aérea'}{horarioFicticio(item, rascunho.data) && ' · Horário fictício'}
                   </p>
+                  <Semana local={item}/>
+                  {item.credito?.pagina && <small>{item.credito.autor} · <a href={item.credito.pagina}>{item.credito.fonte}</a>{item.credito.urlLicenca && <> · <a href={item.credito.urlLicenca}>{item.credito.licenca}</a></>}</small>}
                 </div>
                 <button
-                  onClick={() => adicionarParada(item.id)}
+                  onClick={() => adicionarParada(item)}
                   className="text-xs btn"
                 >
                   + Adicionar
@@ -175,8 +202,7 @@ export default function Roteiros() {
           ) : (
             <ol className="space-y-2 mb-4" aria-label="Paradas do rascunho">
               {rascunho.paradas.map((p, i) => {
-                const item = p.nomeMapa ? { nome: p.nomeMapa } : buscarItem(p.ref)
-                if (!item) return null
+                const item = localDaParada(p)
                 return (
                   <li
                     key={p.uid}
@@ -187,6 +213,8 @@ export default function Roteiros() {
                     </span>
                     <p className="flex-1 min-w-0 text-sm font-semibold text-gray-800 break-words">
                       {item.nome}
+                      {item.anterior && <small> · Catálogo anterior</small>}
+                      {horarioFicticio(item, rascunho.data) && <small> · Horário fictício</small>}
                     </p>
                     <input
                       type="time"
@@ -244,7 +272,7 @@ export default function Roteiros() {
         </section>
       </div>
 
-      </> : <DescobrirRoteiro onManual={() => abrirManual(tituloCatalogo)} />}
+      </> : estadoCatalogo === 'pronto' && <DescobrirRoteiro catalogo={catalogo} onManual={() => abrirManual(tituloCatalogo)} />}
 
       {/* Salvos */}
       <section className="guia-salvos">
@@ -265,11 +293,11 @@ export default function Roteiros() {
                 <h3 className="text-lg font-bold text-gray-800 mt-1 mb-2">{r.nome}</h3>
                 <ul className="text-gray-500 text-sm space-y-1 mb-4 flex-1">
                   {r.paradas.slice(0, 4).map((p) => {
-                    const item = p.nomeMapa ? { nome: p.nomeMapa } : buscarItem(p.ref)
+                    const item = localDaParada(p)
                     return (
                       <li key={p.uid}>
                         {p.hora && <strong>{p.hora} </strong>}
-                        {item?.nome}
+                        {item.nome}{item.anterior && ' · Catálogo anterior'}{horarioFicticio(item,r.data) && ' · Horário fictício'}
                       </li>
                     )
                   })}

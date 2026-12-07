@@ -83,7 +83,7 @@ Na entrada e no cadastro, as categorias de acesso são **Turista** (inclui morad
 | Testes e CI | Frontend, API de e-mail e integração com MySQL |
 | Aplicativo mobile e assistente de IA | Planejados |
 
-O Mapa exibe 23 locais reais de Jaboatão dos Guararapes. O catálogo demonstrativo continua disponível no planejador de Roteiros e nas vitrines do projeto. Os dados pessoais da conta são persistidos no MySQL, não apenas no navegador.
+Mapa e Roteiros usam os mesmos 23 locais reais de Jaboatão dos Guararapes. A vitrine de Comércio mantém os dados demonstrativos do MVP. Os dados pessoais da conta são persistidos no MySQL, não apenas no navegador.
 
 ---
 
@@ -99,7 +99,7 @@ O Mapa exibe 23 locais reais de Jaboatão dos Guararapes. O catálogo demonstrat
 | **Planejamento de roteiros** | Criação personalizada por interesses ou seleção de roteiros sugeridos e salvos. O planejador considera deslocamentos, horários de abertura e duração das visitas. A tela Roteiros permite editar, duplicar e excluir roteiros salvos. |
 | **Negócio** | Área do empreendedor para editar a ficha, ver a prévia e solicitar análise antes de uma eventual publicação. |
 | **Empresa** | Área da empresa para criar, editar ou pausar serviços e responder a solicitações. Turistas e moradores enviam perguntas e acompanham respostas em Comércio. |
-| **Comércio local** | Vitrine de estabelecimentos e experiências com busca, filtros por tipo e categoria, favoritos e atalho para adicionar ao roteiro. |
+| **Comércio local** | Vitrine de estabelecimentos e experiências com busca, filtros por tipo e categoria, favoritos e atalho para escolher paradas reais em Roteiros. |
 | **Perfil do usuário** | Gestão de conta, preferências (interesses, ritmo, orçamento, notificações) e histórico de visitas, com resumo de atividades. No padrão visual da home e da Sobre: topo escuro com o avatar (foto da conta ou iniciais em uma cor da paleta) dentro da escala de graus, indicadores no topo e índice lateral entre Conta, Preferências e Histórico. Para empreendedores e empresas, a conta inclui o nome do negócio. |
 | **Login e cadastro** | Entrada (`/login`) e criação de conta (`/cadastro`) separadas por categoria: Turista, Empreendedor e Empresa. Cada categoria tem seu texto, seus campos e suas validações (por exemplo, CNPJ válido para empresa). A senha precisa ter 6 caracteres ou mais, com uma letra maiúscula, um número e um caractere especial. No cadastro, o servidor verifica a entregabilidade do endereço antes de criar a sessão. O servidor guarda um hash da senha com salt individual. Em Perfil → Conta → Informações, **Sair da conta** encerra a sessão. |
 | **Acesso restrito** | Mapa, Roteiros, Comércio e Perfil só aparecem no menu e no rodapé depois do login ou cadastro. Acessar essas telas pela URL, sem sessão, leva para `/login`. |
@@ -113,7 +113,7 @@ Mapa e Roteiros ficam disponíveis após o login.
 
 Em **Mapa** (`/mapa`), busque um dos 23 locais reais pelo nome ou filtre pela categoria. A lista e a ficha usam a mesma imagem. O catálogo reúne 11 fotos selecionadas pela equipe, três fotos de outras fontes e nove vistas aéreas identificadas. Na ficha, escolha a partida pelo GPS ou marque-a no mapa e clique em **Traçar rota de carro** para ver o percurso pelas ruas, a distância e o tempo estimado.
 
-A importação automática de novos pontos está desativada. Para substituir uma foto ou usar o catálogo real também em **Roteiros**, consulte o [manual do mapa](docs/MAPA_INTERATIVO.md#manutenção-dos-23-locais-reais).
+A importação automática de novos pontos está desativada. Para substituir uma foto ou atualizar o catálogo compartilhado, consulte o [manual do mapa](docs/MAPA_INTERATIVO.md#manutenção-dos-23-locais-reais).
 
 Em **Roteiros** (`/roteiros`), escolha como começar:
 
@@ -121,7 +121,7 @@ Em **Roteiros** (`/roteiros`), escolha como começar:
 - **Montar manualmente** abre o catálogo e o editor de paradas, horários e data. O atalho **Ver roteiro** do Comércio abre diretamente o rascunho em andamento.
 - **Ver roteiros prontos** permite selecionar um passeio temático ou reutilizar os locais de um roteiro salvo. O percurso é recalculado para a partida e os horários atuais.
 
-O roteiro gerado pode ser salvo em **Meus roteiros** na conta. Os mapas de fundo e o cálculo de rotas precisam de acesso à internet; a geolocalização depende da autorização do usuário. Ao solicitar uma rota, as coordenadas de partida e destino são enviadas ao serviço OSRM. No modo demonstrativo, os horários, imagens e coordenadas são exemplos, não confirmação de funcionamento nem indicação de localização real.
+O roteiro gerado pode ser salvo em **Meus roteiros** na conta. Os mapas de fundo e o cálculo de rotas precisam de acesso à internet; a geolocalização depende da autorização do usuário. Ao solicitar uma rota, as coordenadas de partida e destino são enviadas ao serviço OSRM. As faixas de funcionamento publicadas têm prioridade. Nos dias sem informação, o planejador calcula a visita com uma faixa compatível com a categoria e exibe **Horário fictício**.
 
 ### Planejadas
 
@@ -150,7 +150,7 @@ flowchart TD
 
 ### Decisões de design
 
-- **Catálogo.** `frontend/src/data/dados.js` reúne atrativos e comércios; `frontend/src/mapa/catalogo.js` fornece os pontos, coordenadas e horários do planejador. A página Mapa lê os 23 pontos de `frontend/public/dados/locais-jaboatao.json`. A migração sincroniza os identificadores do catálogo interno com o banco para favoritos, visitas e paradas.
+- **Catálogo.** `frontend/src/data/dados.js` reúne atrativos e comércios; `frontend/src/mapa/catalogo.js` fornece os pontos, coordenadas e horários do planejador. As páginas Mapa e Roteiros leem os 23 pontos de `frontend/public/dados/locais-jaboatao.json`. A migração sincroniza os identificadores do catálogo interno com o banco para favoritos, visitas e paradas.
 - **Exploração e roteiros.** `ExplorarMapa.jsx` gerencia o mapa livre; `EscolherRoteiro.jsx` oferece a seleção de passeios; `CartaoLugar.jsx` implementa os cartões animados. `horarios.js` compartilha a interpretação de horários no fuso de Recife; `planejar.js` e `rotas.js` cuidam do planejamento, e `rota-explorar.js` consulta o trajeto individual.
 - **Dados por conta.** A interface usa `useDadosConta`. O módulo `src/data/banco.js` envia as alterações e mantém em memória a última revisão confirmada.
 - **Componentes de página independentes:** cada tela é um módulo em `src/pages`. Os testes de interface ficam ao lado das telas cobertas.
