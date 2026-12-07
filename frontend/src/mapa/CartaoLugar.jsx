@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-export default function CartaoLugar({ local, decidir, ilustrativa, escolhido, mostrarDica }) {
+export default function CartaoLugar({ local, decidir, escolhido, mostrarDica }) {
   const gesto = useRef(null)
   const bloqueado = useRef(false)
   const timer = useRef(null)
@@ -66,20 +66,21 @@ export default function CartaoLugar({ local, decidir, ilustrativa, escolhido, mo
           }}
           onPointerUp={encerrar} onPointerCancel={cancelar} onLostPointerCapture={() => { if (gesto.current) cancelar() }}>
           {local.foto && !semFoto
-            ? <img src={local.foto} alt={ilustrativa ? 'Foto ilustrativa da categoria' : local.nome}
+            ? <img src={local.foto} alt={local.vistaAerea ? 'Vista aérea de '+local.nome : local.nome}
                 draggable="false" onError={() => falhou(true)} />
             : <div className="map-semfoto">Foto indisponível</div>}
           <div className="map-swipe-shade" aria-hidden="true" />
           <span className="map-swipe-stamp map-swipe-yes" aria-hidden="true" style={{opacity: positivo ? intensidade : 0}}>✓ QUERO VISITAR</span>
           <span className="map-swipe-stamp map-swipe-no" aria-hidden="true" style={{opacity: negativo ? intensidade : 0}}>× PULAR</span>
           <div className="map-legenda">
-            <span>{local.tags.join(' · ')}{ilustrativa && local.foto && !semFoto && ' · Foto ilustrativa'}</span>
+            <span>{local.tags.join(' · ')}{local.vistaAerea && ' · Vista aérea'}{local.diasFicticios?.length === 7 && ' · Horário fictício'}{local.diasFicticios?.length > 0 && local.diasFicticios.length < 7 && ' · Alguns dias com horário fictício'}</span>
             <h2>{local.nome}</h2>
             {escolhido && <p>Já escolhido para este passeio</p>}
           </div>
         </article>
       </div>
     </div>
+    {local.credito?.pagina && !semFoto && <small className="map-ajuda">{local.credito.autor} · <a href={local.credito.pagina}>{local.credito.fonte}</a>{local.credito.urlLicenca && <> · <a href={local.credito.urlLicenca}>{local.credito.licenca}</a></>}</small>}
     {mostrarDica && !saida && (
       <div id="roteiro-dica-gesto" className="map-ajuda map-swipe-help">
         <span>Arraste à esquerda para pular

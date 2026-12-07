@@ -13,13 +13,12 @@ export default function Comercio() {
   const [tipo, setTipo] = useState('Todos')
   const [categoria, setCategoria] = useState('Todas')
   const [favoritos, setFavoritos] = useDadosConta('j360_favoritos_comercio', [])
-  const [rascunho, setRascunho] = useDadosConta('j360_rascunho', {
+  const [rascunho] = useDadosConta('j360_rascunho', {
     id: null,
     nome: '',
     data: '',
     paradas: [],
   })
-  const [adicionado, setAdicionado] = useState(null)
 
   const lista = comercios.filter((c) => {
     const texto = `${c.nome} ${c.descricao} ${c.bairro} ${c.proximoA}`.toLowerCase()
@@ -32,15 +31,6 @@ export default function Comercio() {
 
   const alternarFavorito = (id) =>
     setFavoritos((f) => (f.includes(id) ? f.filter((x) => x !== id) : [...f, id]))
-
-  const adicionarAoRoteiro = (id) => {
-    setRascunho((r) => ({
-      ...r,
-      paradas: [...r.paradas, { uid: `${id}-${Date.now()}`, ref: id, hora: '' }],
-    }))
-    setAdicionado(id)
-    setTimeout(() => setAdicionado(null), 2000)
-  }
 
   const chip = (ativo) =>
     `chip ${ativo ? 'chip-on' : ''}`
@@ -109,18 +99,13 @@ export default function Comercio() {
                       <dt>Preço</dt><dd>{c.preco}</dd>
                     </dl>
 
-                    <button
-                      onClick={() => adicionarAoRoteiro(c.id)}
-                      className="btn"
-                    >
-                      {adicionado === c.id ? '✓ Adicionado!' : '+ Adicionar ao roteiro'}
-                    </button>
                   </article>
                 )
               })}
             </div>
           )}
 
+          {rascunho.paradas.length === 0 && <Link to="/roteiros?modo=manual" className="btn mt-4">Escolher paradas reais em Roteiros</Link>}
           {rascunho.paradas.length > 0 && (
             <div className="mt-8 bg-green-50 border border-green-200 rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-gray-700">

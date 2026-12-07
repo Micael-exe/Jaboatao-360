@@ -1,8 +1,8 @@
 import { aguardarGravacao } from '../data/banco'
 import useDadosConta from '../hooks/useLocalStorage'
-import { buscarItem } from '../data/dados'
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { interesses, filtrarLocais, carregarLocais, usaDemonstracao } from './catalogo'
+import { categoriasPresentes, filtrarLocais, idAtual } from './catalogo'
+import { CATEGORIAS } from './explorar-dados'
 import { dias, hora, situacao } from './horarios'
 import { gerarRoteiro } from './rotas'
 import CartaoLugar from './CartaoLugar'
@@ -20,7 +20,7 @@ function novoId() {
   return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('')
 }
 
-export default function DescobrirRoteiro({ onManual }) {
+export default function DescobrirRoteiro({ onManual, catalogo }) {
   const [mostrarDica, setMostrarDica] = useState(true)
   const [tipoRoteiro, setTipoRoteiro] = useState(null)
   const [nomeRoteiro, setNomeRoteiro] = useState('')
@@ -56,18 +56,12 @@ export default function DescobrirRoteiro({ onManual }) {
     ocupar(tipo)
     return controle.signal
   }
-  async function buscar() {
-    const signal = iniciar('locais')
-    try {
-      const lista = filtrarLocais(await carregarLocais(signal), respostas)
-      if (signal.aborted) return
-      listar(lista)
-      escolher([])
-      avancar(0)
-      if (lista.length) mudarEtapa(1)
-    } catch {
-      if (!signal.aborted) avisar('Não foi possível carregar os lugares. Tente novamente.')
-    } finally { if (!signal.aborted) ocupar('') }
+  function buscar() {
+    const lista = filtrarLocais(catalogo, respostas)
+    listar(lista)
+    escolher([])
+    avancar(0)
+    if (lista.length) mudarEtapa(1)
   }
   function decidir(incluir) {
     setMostrarDica(false)
@@ -86,21 +80,16 @@ export default function DescobrirRoteiro({ onManual }) {
   function voltarEscolha() {
     cancelar(); setTipoRoteiro(null); setNomeRoteiro(''); mudarEtapa(0)
   }
-  async function selecionarPronto(ids, nome) {
-    const signal = iniciar('locais')
-    try {
-      const lista = await carregarLocais(signal)
-      if (signal.aborted) return
-      const unicos = [...new Set(ids.map(String))]
-      const encontrados = unicos.map(id => lista.find(l => String(l.id) === id)).filter(Boolean)
-      if (!encontrados.length || encontrados.length !== unicos.length) {
-        avisar('Nem todos os lugares desse roteiro estão disponíveis no catálogo atual. Escolha outro roteiro ou crie um personalizado.'); return
-      }
-      listar(encontrados); escolher(encontrados.map(l=>l.id)); avancar(encontrados.length)
-      definirOrigem(null); abrirMapa(false); mostrarRoteiro(null); setNomeRoteiro(nome); setTipoRoteiro('pronto'); mudarEtapa(2)
-    } catch {
-      if (!signal.aborted) avisar('Não foi possível carregar o roteiro. Tente novamente.')
-    } finally { if (!signal.aborted) ocupar('') }
+  function selecionarPronto(ids, nome) {
+    cancelar()
+    const unicos = [...new Set(ids.map(idAtual))]
+    const encontrados = unicos.map(id => catalogo.find(l => l.id === id)).filter(Boolean)
+    if (!encontrados.length || encontrados.length !== unicos.length) {
+      avisar('Este roteiro contém locais do catálogo anterior. Edite as paradas em Meus roteiros salvos para reutilizá-lo.')
+      return
+    }
+    listar(encontrados); escolher(encontrados.map(l=>l.id)); avancar(encontrados.length)
+    definirOrigem(null); abrirMapa(false); mostrarRoteiro(null); setNomeRoteiro(nome); setTipoRoteiro('pronto'); mudarEtapa(2)
   }
   function rever() {
     cancelar()
@@ -147,7 +136,7 @@ export default function DescobrirRoteiro({ onManual }) {
   async function salvarPasseio() {
     const paradas = roteiro.paradas.map(({ local, inicio }) => ({
       uid: novoId(), ref: local.id, hora: hora(inicio % 1440),
-      ...(!usaDemonstracao || !buscarItem(local.id) ? { nomeMapa: local.nome } : {}),
+      nomeMapa: local.nome,
     }))
     setGravando(true)
     setSalvos(lista => [...lista, { id: roteiro.id, nome: nomeRoteiro || 'Passeio por Jaboatão', data: roteiro.data, paradas }])
@@ -169,9 +158,9 @@ export default function DescobrirRoteiro({ onManual }) {
         <h2 tabIndex="-1" ref={topo}>{['Filtro de interesses', 'Escolha seus lugares', 'Ponto de partida', 'Seu roteiro'][etapa]}</h2>
         {etapa === 0 && <>
           <p className="map-intro">Marque Sim para o que te interessa e Não para o que prefere deixar de fora. Você pode deixar categorias em branco.</p>
-          <div className="map-categorias">{interesses.map(nome =>
+          <div className="map-categorias">{categoriasPresentes(catalogo).map(nome =>
             <fieldset key={nome} className="map-categoria" disabled={Boolean(ocupado)}>
-              <legend className="map-sr">{nome}</legend><span aria-hidden="true">{nome}</span>
+              <legend className="map-sr">{CATEGORIAS[nome]}</legend><span aria-hidden="true">{CATEGORIAS[nome]}</span>
               <div>{['sim', 'nao'].map(valor => <label key={valor}>
                 <input type="radio" name={nome} value={valor} checked={respostas[nome] === valor}
                   onChange={() => { responder({ ...respostas, [nome]: valor }); listar(null); avisar('') }} />
@@ -187,11 +176,11 @@ export default function DescobrirRoteiro({ onManual }) {
           </div>
         </>}
         {etapa === 1 && <>
-          <p className="map-intro" role="status">{vistos} de {lugares.length} vistos · {quantidade(escolhas.length)} na seleção</p>
+          <p className="map-intro" role="status">{vistos} de {lugares.length} {lugares.length === 1 ? 'visto' : 'vistos'} · {quantidade(escolhas.length)} na seleção</p>
           <div className="map-progress" role="progressbar" aria-label="Progresso da selecao" aria-valuemin={0} aria-valuemax={lugares.length} aria-valuenow={vistos}><span style={{width: (100 * vistos / lugares.length) + "%"}} /></div>
           {vistos < lugares.length
             ? <CartaoLugar key={lugares[vistos].id} local={lugares[vistos]} decidir={decidir} mostrarDica={mostrarDica}
-                ilustrativa={usaDemonstracao && lugares[vistos].id !== 'a-3'} escolhido={escolhas.includes(lugares[vistos].id)} />
+                escolhido={escolhas.includes(lugares[vistos].id)} />
             : <p>Você percorreu todos os cartões. Reveja os lugares ou altere seus interesses.</p>}
           <div className="map-acoes map-navegar">
             {escolhas.length > 0 && <button className="map-pri" onClick={() => mudarEtapa(2)}>Montar roteiro</button>}
@@ -221,7 +210,7 @@ export default function DescobrirRoteiro({ onManual }) {
           <p className="map-intro">{dias[roteiro.relogio.dia]} · Saída às {hora(roteiro.relogio.minuto)} · De carro</p>
           {roteiro.paradas.length > 0 ? <>
             <Suspense fallback={<p>Carregando trajeto…</p>}><MapaFolha key="resultado" origem={origem} resultado={roteiro} /></Suspense>
-            <p className="map-ajuda">Tempos estimados de deslocamento e visita. Funcionamento na hora da consulta.</p>
+            <p className="map-ajuda">Tempos estimados de deslocamento e visita. Confira os horários fictícios antes de visitar.</p>
             <ol className="map-paradas">{roteiro.paradas.map((p, i) => <li key={p.local.id}>
               <span className="map-numero" aria-hidden="true">{i + 1}</span>
               <div><DetalheParada parada={p} relogio={roteiro.relogio} /></div>
@@ -232,7 +221,7 @@ export default function DescobrirRoteiro({ onManual }) {
           </> : <p role="status">Nenhuma visita coube no passeio de hoje.</p>}
           {roteiro.fora.length > 0 && <section className="map-fora"><h2>Fora do trajeto</h2>
             {roteiro.fora.map(({ local, motivo }) => <div key={local.id}>
-              <h3>{local.nome}</h3><p>{motivo}</p>
+              <h3>{local.nome}</h3><p>{motivo}{local.diasFicticios?.includes(roteiro.relogio.dia) && ' · Horário fictício'}</p>
               {motivo !== situacao(local.horarios, roteiro.relogio) && <p>{situacao(local.horarios, roteiro.relogio)}</p>}
               <Semana local={local} /></div>)}</section>}
           <div className="map-acoes"><button className="map-sec" onClick={() => mudarEtapa(2)}>Alterar partida</button>
@@ -240,7 +229,6 @@ export default function DescobrirRoteiro({ onManual }) {
             <button className="map-link" onClick={alterarFiltro}>Alterar interesses</button></div>
         </>}
         {erro && <p className="map-erro" role="alert">{erro}</p>}
-        {usaDemonstracao && <p className="map-demo">Catálogo de demonstração · Locais e horários de exemplo.</p>}
       </section>
     </div>
   </>
